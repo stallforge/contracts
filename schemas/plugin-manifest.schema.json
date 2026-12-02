@@ -56,6 +56,18 @@
         ]
       }
     },
+    "lock_timeout_ms": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 30000,
+      "description": "How long a migration waits for a table lock, in milliseconds. Default 5000."
+    },
+    "statement_timeout_ms": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 120000,
+      "description": "How long one migration statement may run, in milliseconds. Default 30000."
+    },
     "network": {
       "type": "object",
       "additionalProperties": false,

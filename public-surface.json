@@ -40,7 +40,7 @@
       "id": "file:schemas/plugin-manifest.schema.json",
       "kind": "contract-file",
       "path": "schemas/plugin-manifest.schema.json",
-      "signature_hash": "6573df5377739cc34385a661edf9681bd4512ea1258ecb8aef3af582c4a4aa90",
+      "signature_hash": "34be025483245c51cf8222516d909223bae4623f9b621aca0d6eece22d0fa7da",
       "stability": "stable"
     },
     {
@@ -397,7 +397,7 @@
       "id": "file:types/manifest.d.ts",
       "kind": "contract-file",
       "path": "types/manifest.d.ts",
-      "signature_hash": "df1ce3357671a70b769147ae93b47adf0991e5ef6c41293444275f5a3c8bdc34",
+      "signature_hash": "31100c7434cd13b4730fd3a1b8cc300adf9665b8914549ef100d3014d0920bb3",
       "stability": "experimental"
     },
     {
