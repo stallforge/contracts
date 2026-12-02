@@ -65,7 +65,8 @@ function crossChecks(m) {
     const seen = new Map();
     items.forEach((item, index) => {
       const key = keyOf(item);
-      if (seen.has(key)) add(`${path}/${index}`, 'duplicate', `${label} "${key}" is already declared at ${path}/${seen.get(key)}`);
+      if (seen.has(key))
+        add(`${path}/${index}`, 'duplicate', `${label} "${key}" is already declared at ${path}/${seen.get(key)}`);
       else seen.set(key, index);
     });
   };
@@ -73,11 +74,19 @@ function crossChecks(m) {
   (m.slots ?? []).forEach((claim, i) => {
     const entry = slotByName.get(claim.slot);
     if (!entry) {
-      add(`/slots/${i}/slot`, 'registry', `unknown slot "${claim.slot}"; known slots: ${[...slotByName.keys()].join(', ')}`);
+      add(
+        `/slots/${i}/slot`,
+        'registry',
+        `unknown slot "${claim.slot}"; known slots: ${[...slotByName.keys()].join(', ')}`,
+      );
       return;
     }
     if (claim.mode !== entry.mode) {
-      add(`/slots/${i}/mode`, 'registry', `slot "${claim.slot}" has mode "${entry.mode}" in the registry but the manifest claims "${claim.mode}"`);
+      add(
+        `/slots/${i}/mode`,
+        'registry',
+        `slot "${claim.slot}" has mode "${entry.mode}" in the registry but the manifest claims "${claim.mode}"`,
+      );
     }
     if (claim.scope_value !== undefined && entry.scope === null) {
       add(`/slots/${i}/scope_value`, 'registry', `slot "${claim.slot}" has no scope, so scope_value is not allowed`);
@@ -90,26 +99,34 @@ function crossChecks(m) {
     const types = new Map();
     table.columns.forEach((column, c) => {
       if (HOST_COLUMNS.includes(column.name)) {
-        add(`/tables/${t}/columns/${c}/name`, 'reserved', `column name "${column.name}" is reserved because the host adds it`);
+        add(
+          `/tables/${t}/columns/${c}/name`,
+          'reserved',
+          `column name "${column.name}" is reserved because the host adds it`,
+        );
       }
-      if (columns.has(column.name)) add(`/tables/${t}/columns/${c}/name`, 'duplicate', `column "${column.name}" is declared twice`);
+      if (columns.has(column.name))
+        add(`/tables/${t}/columns/${c}/name`, 'duplicate', `column "${column.name}" is declared twice`);
       columns.add(column.name);
       types.set(column.name, column.type);
     });
     const known = (list, path) =>
       list.forEach((name, n) => {
-        if (!columns.has(name)) add(`${path}/${n}`, 'reference', `column "${name}" is not declared in table "${table.name}"`);
+        if (!columns.has(name))
+          add(`${path}/${n}`, 'reference', `column "${name}" is not declared in table "${table.name}"`);
       });
     (table.unique ?? []).forEach((set, u) => {
       known(set, `/tables/${t}/unique/${u}`);
       set.forEach((name, n) => {
-        if (types.get(name) === 'json') add(`/tables/${t}/unique/${u}/${n}`, 'index_type', `json column "${name}" cannot be part of a key`);
+        if (types.get(name) === 'json')
+          add(`/tables/${t}/unique/${u}/${n}`, 'index_type', `json column "${name}" cannot be part of a key`);
       });
     });
     (table.indexes ?? []).forEach((index, x) => {
       known(index.columns, `/tables/${t}/indexes/${x}/columns`);
       index.columns.forEach((name, n) => {
-        if (types.get(name) === 'json') add(`/tables/${t}/indexes/${x}/columns/${n}`, 'index_type', `json column "${name}" cannot be indexed`);
+        if (types.get(name) === 'json')
+          add(`/tables/${t}/indexes/${x}/columns/${n}`, 'index_type', `json column "${name}" cannot be indexed`);
       });
     });
   });
@@ -128,7 +145,8 @@ function crossChecks(m) {
   duplicates(m.actions ?? [], (a) => a.id, '/actions', 'action');
 
   const needsCode = (m.routes?.length ?? 0) + (m.webhooks?.length ?? 0) + (m.jobs?.length ?? 0) > 0;
-  if (needsCode && m.entry === undefined) add('/entry', 'required', 'is required when routes, webhooks or jobs name handlers');
+  if (needsCode && m.entry === undefined)
+    add('/entry', 'required', 'is required when routes, webhooks or jobs name handlers');
   return out;
 }
 
