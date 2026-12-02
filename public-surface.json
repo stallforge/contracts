@@ -40,7 +40,7 @@
       "id": "file:schemas/plugin-manifest.schema.json",
       "kind": "contract-file",
       "path": "schemas/plugin-manifest.schema.json",
-      "signature_hash": "34be025483245c51cf8222516d909223bae4623f9b621aca0d6eece22d0fa7da",
+      "signature_hash": "0f9b5ea7d937ec768b010dfd771a10c2e65789e5c65a7859b862124a3d54621d",
       "stability": "stable"
     },
     {
@@ -226,6 +226,13 @@
       "stability": "experimental"
     },
     {
+      "id": "file:specs/numbers.md",
+      "kind": "contract-file",
+      "path": "specs/numbers.md",
+      "signature_hash": "a90fed7defbd1f7cc37c38b0df533d8c4ba42eabf9f52b9edaeb232928f81967",
+      "stability": "experimental"
+    },
+    {
       "id": "file:specs/slot-allocation-strategy.md",
       "kind": "contract-file",
       "path": "specs/slot-allocation-strategy.md",
@@ -397,7 +404,14 @@
       "id": "file:types/manifest.d.ts",
       "kind": "contract-file",
       "path": "types/manifest.d.ts",
-      "signature_hash": "31100c7434cd13b4730fd3a1b8cc300adf9665b8914549ef100d3014d0920bb3",
+      "signature_hash": "0ecd94e3baf091cd5060ff4006492ae5cef84a5686604e429aacd7d8524d163b",
+      "stability": "experimental"
+    },
+    {
+      "id": "file:types/numbers.d.ts",
+      "kind": "contract-file",
+      "path": "types/numbers.d.ts",
+      "signature_hash": "5744b8adff217c50873eebefe810c78fcbd3cb1421fe0f7d01ec4ea5554a0571",
       "stability": "experimental"
     },
     {
@@ -651,6 +665,20 @@
       "signature": "network.fetch(url: string, init?: FetchInit): Promise<FetchResult>",
       "stability": "stable",
       "signature_hash": "dfc1a5665eebb1756ef3878b1833b022f4c6a5f67bf68531f74d4ae0322848db"
+    },
+    {
+      "id": "sdk:numbers.allocate",
+      "kind": "method",
+      "signature": "numbers.allocate(input: AllocateInput): Promise<AllocateResult>",
+      "stability": "stable",
+      "signature_hash": "3ff694f647d42b8ee7f5848b825537f2927604fc1b2059379541a99f9eed5a46"
+    },
+    {
+      "id": "sdk:numbers.void",
+      "kind": "method",
+      "signature": "numbers.void(input: VoidInput): Promise<VoidResult>",
+      "stability": "stable",
+      "signature_hash": "ab831b20f3e076f70416c75b162454c67e9346dbc865af31df3bb4e916155c57"
     },
     {
       "id": "sdk:plugin.activate",

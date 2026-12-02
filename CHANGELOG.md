@@ -4,6 +4,28 @@ Versions follow semantic versioning. Before 1.0 a minor version may break an int
 
 ## Unreleased
 
+## 0.3.0
+
+Guarded atomic adjust, the database slot shape, number series and shared data conformance cases.
+
+### Added
+
+- Data API operation `adjust` (also a `batch` operation): a guarded atomic change of one row with up to 5 guards (`require`), a numeric `add` on `integer`, `bigint_string` and `money` columns (up to 10), and an optional `set`. The reference store, the schema, `types/data-api.d.ts` and `specs/data-api.md` carry it.
+- `src/data-api/conformance-cases.mjs` (`TABLES`, `dataBackendCases`): the cases every data backend runs, with the adjust cases.
+- `src/data-api/physical-name.mjs` (`physicalTableName`): the table name rule, cut with a hash to 63 characters.
+- Number series: `specs/numbers.md`, `types/numbers.d.ts`, `src/numbers/reference-series.mjs` and the manifest capability `numbers:use`.
+- Optional manifest fields `lock_timeout_ms` (100 to 30000, default 5000) and `statement_timeout_ms` (1000 to 120000, default 30000), the export `MIGRATION_TIMEOUTS`, and both fields filled by `normalizeManifest`.
+
+### Changed
+
+- The `database` slot shape is at contract version 0.3.0 with ten handlers: `ping`, `test_connection`, `query`, `begin`, `tx_query`, `commit`, `rollback`, `execute`, `migrate` and `close`. `execute` carries eight operations including `adjust`. A transaction is an id, every call may carry a connection descriptor, and values are plain data.
+- `OPERATIONS` of the reference store has eight members and ends with `adjust`.
+- Fixture manifests ask for sdk `^0.3.0`.
+
+### Migration notes
+
+Plugins must raise their sdk range to `^0.3.0`. A database provider must export the ten handlers of the 0.3.0 shape (it may refuse operations it does not support with `bad_input`) and must accept the optional `connection` descriptor on every call. Code that lists the data operations must expect eight, with `adjust` last. The manifest schema and the data API schema only gained optional fields and a new operation; existing manifests and calls stay valid.
+
 ## 0.2.0
 
 Slot shapes for every slot and the manifest field required.
