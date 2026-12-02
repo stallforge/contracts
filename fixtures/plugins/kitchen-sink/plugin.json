@@ -4,8 +4,9 @@
   "version": "0.1.0",
   "license": "Apache-2.0",
   "type": "example",
-  "sdk": "^0.1.0",
+  "sdk": "^0.2.0",
   "entry": "index.mjs",
+  "required": false,
   "capabilities": [
     "data:own",
     "events:emit",
@@ -17,39 +18,128 @@
     "audit:write",
     "i18n:read"
   ],
-  "network": { "domains": ["api.example.test"] },
+  "network": {
+    "domains": ["api.example.test"]
+  },
   "features": ["payments.example"],
-  "slots": [{ "slot": "payment", "mode": "multi" }],
-  "dependencies": [{ "plugin": "orders", "range": "^0.1.0" }],
-  "settings": [
-    { "key": "api_secret", "type": "secret", "label": "API secret", "required": true, "env": "EXAMPLE_API_SECRET" },
-    { "key": "mode", "type": "enum", "values": ["test", "live"], "default": "test" },
-    { "key": "label", "type": "string", "default": "Example" },
-    { "key": "page_size", "type": "number", "default": 25 },
-    { "key": "enabled", "type": "boolean", "default": true }
+  "slots": [
+    {
+      "slot": "payment",
+      "mode": "multi"
+    }
   ],
-  "policies": [{ "resource": "payment", "operations": ["read", "update"] }],
+  "dependencies": [
+    {
+      "plugin": "orders",
+      "range": "^0.1.0"
+    }
+  ],
+  "settings": [
+    {
+      "key": "api_secret",
+      "type": "secret",
+      "label": "API secret",
+      "required": true,
+      "env": "EXAMPLE_API_SECRET"
+    },
+    {
+      "key": "mode",
+      "type": "enum",
+      "values": ["test", "live"],
+      "default": "test"
+    },
+    {
+      "key": "label",
+      "type": "string",
+      "default": "Example"
+    },
+    {
+      "key": "page_size",
+      "type": "number",
+      "default": 25
+    },
+    {
+      "key": "enabled",
+      "type": "boolean",
+      "default": true
+    }
+  ],
+  "policies": [
+    {
+      "resource": "payment",
+      "operations": ["read", "update"]
+    }
+  ],
   "tables": [
     {
       "name": "payments",
       "columns": [
-        { "name": "order_id", "type": "text" },
-        { "name": "event_id", "type": "text", "nullable": true },
-        { "name": "status", "type": "text" },
-        { "name": "amount", "type": "money" },
-        { "name": "captured_at", "type": "timestamp_iso", "nullable": true },
-        { "name": "raw", "type": "json", "nullable": true },
-        { "name": "attempts", "type": "integer" },
-        { "name": "settled", "type": "boolean" },
-        { "name": "external_ref", "type": "bigint_string", "nullable": true }
+        {
+          "name": "order_id",
+          "type": "text"
+        },
+        {
+          "name": "event_id",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "amount",
+          "type": "money"
+        },
+        {
+          "name": "captured_at",
+          "type": "timestamp_iso",
+          "nullable": true
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "nullable": true
+        },
+        {
+          "name": "attempts",
+          "type": "integer"
+        },
+        {
+          "name": "settled",
+          "type": "boolean"
+        },
+        {
+          "name": "external_ref",
+          "type": "bigint_string",
+          "nullable": true
+        }
       ],
       "unique": [["event_id"]],
-      "indexes": [{ "name": "payments_order", "columns": ["order_id"] }, { "columns": ["status", "captured_at"] }]
+      "indexes": [
+        {
+          "name": "payments_order",
+          "columns": ["order_id"]
+        },
+        {
+          "columns": ["status", "captured_at"]
+        }
+      ]
     }
   ],
   "routes": [
-    { "method": "GET", "path": "/payments/:id", "handler": "getPayment", "policy": "payment:read" },
-    { "method": "POST", "path": "/payments/test", "handler": "testConnection", "policy": "payment:update" }
+    {
+      "method": "GET",
+      "path": "/payments/:id",
+      "handler": "getPayment",
+      "policy": "payment:read"
+    },
+    {
+      "method": "POST",
+      "path": "/payments/test",
+      "handler": "testConnection",
+      "policy": "payment:update"
+    }
   ],
   "screens": [
     {
@@ -69,20 +159,45 @@
       "permission": "payment:update"
     }
   ],
-  "events": { "subscribes": ["order.placed"], "emits": ["payment.status_changed"] },
+  "events": {
+    "subscribes": ["order.placed"],
+    "emits": ["payment.status_changed"]
+  },
   "states": {
     "fulfillment": {
       "add": ["out_for_delivery"],
       "transitions": [
-        { "from": "shipped", "to": "out_for_delivery" },
-        { "from": "out_for_delivery", "to": "delivered" }
+        {
+          "from": "shipped",
+          "to": "out_for_delivery"
+        },
+        {
+          "from": "out_for_delivery",
+          "to": "delivered"
+        }
       ]
     }
   },
-  "translations": { "en": "i18n/en.json", "de": "i18n/de.json" },
-  "webhooks": [{ "name": "provider", "handler": "handleWebhook" }],
+  "translations": {
+    "en": "i18n/en.json",
+    "de": "i18n/de.json"
+  },
+  "webhooks": [
+    {
+      "name": "provider",
+      "handler": "handleWebhook"
+    }
+  ],
   "jobs": [
-    { "id": "sweep", "every_ms": 60000, "handler": "sweep" },
-    { "id": "nightly", "cron": "0 3 * * *", "handler": "nightly" }
+    {
+      "id": "sweep",
+      "every_ms": 60000,
+      "handler": "sweep"
+    },
+    {
+      "id": "nightly",
+      "cron": "0 3 * * *",
+      "handler": "nightly"
+    }
   ]
 }

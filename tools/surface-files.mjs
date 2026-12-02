@@ -14,6 +14,8 @@ export const CONTRACT_PATTERNS = [
   'specs/*.md',
   'vectors/money-vectors.json',
   'types/*.d.ts',
+
+  'slot-shapes/*.json',
 ];
 
 // Changes to these files need a version bump (and before 1.0 a migration note). The rest may change in a minor release.

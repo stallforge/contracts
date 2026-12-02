@@ -18,9 +18,14 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
+      - name: Confirm the Node version that runs
+        env:
+          EXPECTED: ${{ matrix.node }}
+        run: node -e "if (process.versions.node !== process.env.EXPECTED) { console.error('running ' + process.versions.node + ', expected ' + process.env.EXPECTED); process.exit(1); }"
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run brand:check
       - run: npm run plan-ids:check
+      - run: npm run slot-shapes:check
       - run: npm test

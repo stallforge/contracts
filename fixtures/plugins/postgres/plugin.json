@@ -4,11 +4,16 @@
   "version": "0.1.0",
   "license": "Apache-2.0",
   "type": "database",
-  "sdk": "^0.1.0",
+  "sdk": "^0.2.0",
   "entry": "index.mjs",
   "capabilities": ["settings:read", "audit:write", "events:emit"],
   "features": ["database.postgres"],
-  "slots": [{ "slot": "database", "mode": "exclusive" }],
+  "slots": [
+    {
+      "slot": "database",
+      "mode": "exclusive"
+    }
+  ],
   "settings": [
     {
       "key": "connection_url",
@@ -17,7 +22,12 @@
       "required": true,
       "env": "DATABASE_URL"
     },
-    { "key": "pool_max", "type": "number", "label": "Largest pool size", "default": 10 },
+    {
+      "key": "pool_max",
+      "type": "number",
+      "label": "Largest pool size",
+      "default": 10
+    },
     {
       "key": "ssl_mode",
       "type": "enum",
@@ -26,6 +36,13 @@
       "default": "require"
     }
   ],
-  "policies": [{ "resource": "database", "operations": ["read"] }],
-  "events": { "emits": ["database.health_changed"] }
+  "policies": [
+    {
+      "resource": "database",
+      "operations": ["read"]
+    }
+  ],
+  "events": {
+    "emits": ["database.health_changed"]
+  }
 }
