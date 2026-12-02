@@ -1,21 +1,21 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import AjvModule from 'ajv/dist/2020.js';
 import {
-  EXPONENTS,
-  MAX_MINOR_UNITS,
   allocate,
   assertWireAmount,
   calculate,
   calculateBig,
+  EXPONENTS,
   evaluateCart,
   exponentFor,
+  MAX_MINOR_UNITS,
   refundBig,
   roundDiv,
 } from '../src/money/reference.mjs';
@@ -38,9 +38,24 @@ function allStrings(value) {
 }
 
 const REQUIRED_CATEGORIES = [
-  'zero_decimal', 'three_decimal', 'tax_inclusive', 'tax_exclusive', 'per_line_rounding', 'discount_reduces_taxable',
-  'fixed_discount_leftover', 'percentage_discount', 'partial_refund', 'multi_event_refund', 'half_even', 'keep_net',
-  'keep_gross', 'taxed_shipping', 'free_shipping', 'zero_rate', 'multiple_rates', 'above_2_53',
+  'zero_decimal',
+  'three_decimal',
+  'tax_inclusive',
+  'tax_exclusive',
+  'per_line_rounding',
+  'discount_reduces_taxable',
+  'fixed_discount_leftover',
+  'percentage_discount',
+  'partial_refund',
+  'multi_event_refund',
+  'half_even',
+  'keep_net',
+  'keep_gross',
+  'taxed_shipping',
+  'free_shipping',
+  'zero_rate',
+  'multiple_rates',
+  'above_2_53',
 ];
 
 test('the copied files match the recorded SHA-256 values', () => {
@@ -56,11 +71,27 @@ test('the vector file has 61 vectors with complete fields and string amounts', (
   assert.equal(vectors.length, 61);
   assert.equal(new Set(vectors.map((v) => v.id)).size, vectors.length);
   for (const v of vectors) {
-    for (const key of ['id', 'categories', 'description', 'currency', 'exponent', 'rounding_mode', 'inclusive_policy', 'lines', 'order_discount_fixed_minor', 'refund_events', 'expected', 'worked']) {
+    for (const key of [
+      'id',
+      'categories',
+      'description',
+      'currency',
+      'exponent',
+      'rounding_mode',
+      'inclusive_policy',
+      'lines',
+      'order_discount_fixed_minor',
+      'refund_events',
+      'expected',
+      'worked',
+    ]) {
       assert.ok(key in v, `${v.id} lacks ${key}`);
     }
     assert.ok(v.worked.length >= 2, `${v.id} has no worked steps`);
-    assert.ok(allStrings(v.expected.lines) && allStrings(v.expected.order) && allStrings(v.expected.refunds), `${v.id} has a non-string expected value`);
+    assert.ok(
+      allStrings(v.expected.lines) && allStrings(v.expected.order) && allStrings(v.expected.refunds),
+      `${v.id} has a non-string expected value`,
+    );
     for (const line of v.lines) assert.equal(typeof line.unit_price_minor, 'string');
   }
 });
@@ -68,7 +99,8 @@ test('the vector file has 61 vectors with complete fields and string amounts', (
 test('every required category has at least three vectors', () => {
   const counts = {};
   for (const v of vectors) for (const c of v.categories) counts[c] = (counts[c] ?? 0) + 1;
-  for (const category of REQUIRED_CATEGORIES) assert.ok((counts[category] ?? 0) >= 3, `${category} has ${counts[category] ?? 0}`);
+  for (const category of REQUIRED_CATEGORIES)
+    assert.ok((counts[category] ?? 0) >= 3, `${category} has ${counts[category] ?? 0}`);
 });
 
 for (const v of vectors) {
@@ -104,14 +136,19 @@ test('allocate gives leftover units to the largest remainders, ties to the lower
 });
 
 test('an amount given as a JavaScript number is refused and an amount above 2^53 is kept exactly', () => {
-  const cart = { currency: 'USD', exponent: 2, lines: [{ id: 'L1', kind: 'item', unit_price_minor: 100, qty: 1, rate_bp: 0 }] };
+  const cart = {
+    currency: 'USD',
+    exponent: 2,
+    lines: [{ id: 'L1', kind: 'item', unit_price_minor: 100, qty: 1, rate_bp: 0 }],
+  };
   assert.throws(() => calculate(cart), TypeError);
   cart.lines[0].unit_price_minor = '9007199254740993';
   assert.equal(calculate(cart).order.grand_total, '9007199254740993');
 });
 
 test('the exponent table: vector currencies, bounds, and an unknown currency is refused', () => {
-  for (const code of ['JPY', 'KRW', 'USD', 'EUR', 'GBP', 'CHF', 'KWD', 'BHD', 'OMR']) assert.ok(code in EXPONENTS, code);
+  for (const code of ['JPY', 'KRW', 'USD', 'EUR', 'GBP', 'CHF', 'KWD', 'BHD', 'OMR'])
+    assert.ok(code in EXPONENTS, code);
   assert.equal(exponentFor('JPY'), 0);
   assert.equal(exponentFor('USD'), 2);
   assert.equal(exponentFor('KWD'), 3);
@@ -128,7 +165,8 @@ test('assertWireAmount accepts canonical digit strings up to the bigint limit an
   assert.equal(assertWireAmount('0'), 0n);
   assert.equal(assertWireAmount('9223372036854775807'), MAX_MINOR_UNITS);
   assert.throws(() => assertWireAmount('9223372036854775808'), /amount_out_of_range/);
-  for (const bad of ['007', '-1', '', '1.5', ' 1', 12, null, undefined, 1n]) assert.throws(() => assertWireAmount(bad), TypeError);
+  for (const bad of ['007', '-1', '', '1.5', ' 1', 12, null, undefined, 1n])
+    assert.throws(() => assertWireAmount(bad), TypeError);
 });
 
 const ajv = new Ajv2020({ strict: true, allErrors: true, $data: false });
@@ -139,7 +177,16 @@ const validMoney = ajv.getSchema('urn:money:0#/$defs/money');
 test('every vector input validates against the cart schema', () => {
   for (const v of vectors) {
     const input = {};
-    for (const key of ['currency', 'exponent', 'rounding_mode', 'inclusive_policy', 'lines', 'order_discount_fixed_minor', 'refund_events']) input[key] = v[key];
+    for (const key of [
+      'currency',
+      'exponent',
+      'rounding_mode',
+      'inclusive_policy',
+      'lines',
+      'order_discount_fixed_minor',
+      'refund_events',
+    ])
+      input[key] = v[key];
     assert.equal(validCart(input), true, `${v.id}: ${JSON.stringify(validCart.errors)}`);
   }
 });
@@ -155,7 +202,8 @@ test('the wire schema refuses numbers, leading zeros, 20 digits, amounts above t
     { amount: '9999999999999999999', currency: 'USD' },
     { amount: '1', currency: 'usd' },
     { amount: '1', currency: 'USD', extra: 1 },
-  ]) assert.equal(validMoney(bad), false, JSON.stringify(bad));
+  ])
+    assert.equal(validMoney(bad), false, JSON.stringify(bad));
 });
 
 // A small seeded random-cart check of the invariants in the spec.
@@ -221,7 +269,8 @@ test('300 random carts keep every sum, discount and refund invariant', () => {
       let k = 0;
       while (left > 0) {
         const take = int(rng, 1, left);
-        (events[k] ??= {})[line.id] = take;
+        if (!events[k]) events[k] = {};
+        events[k][line.id] = take;
         left -= take;
         k += 1;
       }
@@ -248,13 +297,24 @@ test('random allocations sum to the smaller of the total and the weights', () =>
     const shares = allocate(total, weights);
     const weightSum = weights.reduce((a, b) => a + b, 0n);
     const expected = weightSum === 0n ? 0n : total < weightSum ? total : weightSum;
-    assert.equal(shares.reduce((a, b) => a + b, 0n), expected);
-    shares.forEach((share, i) => assert.ok(share <= weights[i]));
+    assert.equal(
+      shares.reduce((a, b) => a + b, 0n),
+      expected,
+    );
+    for (let i = 0; i < shares.length; i += 1) {
+      assert.ok(shares[i] <= weights[i]);
+    }
   }
 });
 
 test('a line with quantity 0 refunds 0 with quantity 0 and refuses a larger quantity', () => {
-  const cart = { currency: 'USD', lines: [{ id: 'L0', kind: 'item', unit_price_minor: '1000', qty: 0, rate_bp: 0 }, { id: 'L1', kind: 'item', unit_price_minor: '1000', qty: 1, rate_bp: 0 }] };
+  const cart = {
+    currency: 'USD',
+    lines: [
+      { id: 'L0', kind: 'item', unit_price_minor: '1000', qty: 0, rate_bp: 0 },
+      { id: 'L1', kind: 'item', unit_price_minor: '1000', qty: 1, rate_bp: 0 },
+    ],
+  };
   const events = refundBig(cart, [{ L0: 0, L1: 1 }]);
   assert.equal(events[0].lines.L0.total, 0n);
   assert.equal(events[0].lines.L0.tax, 0n);
@@ -289,7 +349,14 @@ test('the spec is marked provisional and keeps the human spot-check gate', () =>
   const spec = fs.readFileSync(path.join(root, 'specs/money.md'), 'utf8');
   assert.match(spec, /\*\*Status: provisional\.\*\*/);
   assert.match(spec, /No human has checked a vector/);
-  for (const heading of ['## 1. Wire format', '## 2. Rounding', '## 3. Line amounts', '## 4. Tax', '## 5. Refunds', '## 6. Invariants every implementation must keep']) {
+  for (const heading of [
+    '## 1. Wire format',
+    '## 2. Rounding',
+    '## 3. Line amounts',
+    '## 4. Tax',
+    '## 5. Refunds',
+    '## 6. Invariants every implementation must keep',
+  ]) {
     assert.ok(spec.includes(heading), heading);
   }
 });

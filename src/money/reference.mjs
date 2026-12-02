@@ -4,11 +4,59 @@
 // Exponent (number of decimals) per ISO 4217 currency. A currency not listed here is refused.
 // Compare this table with the current ISO 4217 list when it is extended and record the source and date.
 export const EXPONENTS = Object.freeze({
-  BIF: 0, CLP: 0, DJF: 0, GNF: 0, ISK: 0, JPY: 0, KMF: 0, KRW: 0, PYG: 0, RWF: 0, UGX: 0, VND: 0, VUV: 0, XAF: 0, XOF: 0, XPF: 0,
-  BHD: 3, IQD: 3, JOD: 3, KWD: 3, LYD: 3, OMR: 3, TND: 3,
-  USD: 2, EUR: 2, GBP: 2, CHF: 2, CAD: 2, AUD: 2, NZD: 2, SEK: 2, NOK: 2, DKK: 2, PLN: 2, CZK: 2, HUF: 2, CNY: 2,
-  INR: 2, BRL: 2, MXN: 2, ZAR: 2, SGD: 2, HKD: 2, TRY: 2, AED: 2, SAR: 2, ILS: 2, THB: 2, MYR: 2, PHP: 2, IDR: 2,
-  RON: 2, BGN: 2,
+  BIF: 0,
+  CLP: 0,
+  DJF: 0,
+  GNF: 0,
+  ISK: 0,
+  JPY: 0,
+  KMF: 0,
+  KRW: 0,
+  PYG: 0,
+  RWF: 0,
+  UGX: 0,
+  VND: 0,
+  VUV: 0,
+  XAF: 0,
+  XOF: 0,
+  XPF: 0,
+  BHD: 3,
+  IQD: 3,
+  JOD: 3,
+  KWD: 3,
+  LYD: 3,
+  OMR: 3,
+  TND: 3,
+  USD: 2,
+  EUR: 2,
+  GBP: 2,
+  CHF: 2,
+  CAD: 2,
+  AUD: 2,
+  NZD: 2,
+  SEK: 2,
+  NOK: 2,
+  DKK: 2,
+  PLN: 2,
+  CZK: 2,
+  HUF: 2,
+  CNY: 2,
+  INR: 2,
+  BRL: 2,
+  MXN: 2,
+  ZAR: 2,
+  SGD: 2,
+  HKD: 2,
+  TRY: 2,
+  AED: 2,
+  SAR: 2,
+  ILS: 2,
+  THB: 2,
+  MYR: 2,
+  PHP: 2,
+  IDR: 2,
+  RON: 2,
+  BGN: 2,
 });
 
 export const MAX_MINOR_UNITS = 9223372036854775807n;
@@ -55,7 +103,8 @@ export function roundDiv(n, d, mode = 'half_up') {
 export function allocate(total, weights) {
   const sum = weights.reduce((a, b) => a + b, 0n);
   if (sum === 0n) return weights.map(() => 0n);
-  const capped = total > sum ? sum : total;
+  let capped = total;
+  if (capped > sum) capped = sum;
   const shares = weights.map((w) => (capped * w) / sum);
   const remainders = weights.map((w) => (capped * w) % sum);
   const leftover = Number(capped - shares.reduce((a, b) => a + b, 0n));
@@ -72,14 +121,16 @@ export function allocate(total, weights) {
 export function calculateBig(cart) {
   const mode = cart.rounding_mode ?? 'half_up';
   const policy = cart.inclusive_policy ?? null;
-  if (policy !== null && policy !== 'keep_gross' && policy !== 'keep_net') throw new Error(`unknown inclusive policy ${policy}`);
+  if (policy !== null && policy !== 'keep_gross' && policy !== 'keep_net')
+    throw new Error(`unknown inclusive policy ${policy}`);
   const exponent = exponentFor(cart.currency);
   if (cart.exponent !== undefined && cart.exponent !== exponent) {
     throw new Error(`currency ${cart.currency} does not have exponent ${cart.exponent}`);
   }
   const rows = cart.lines.map((line) => {
     if (!Number.isInteger(line.qty) || line.qty < 0) throw new RangeError('qty must be a non-negative integer');
-    if (line.free_shipping === true && line.kind !== 'shipping') throw new Error('free_shipping is only valid on a shipping line');
+    if (line.free_shipping === true && line.kind !== 'shipping')
+      throw new Error('free_shipping is only valid on a shipping line');
     const subtotal = parseMinor(line.unit_price_minor, 'unit_price_minor') * BigInt(line.qty);
     let discount = 0n;
     if (line.discount_pct_bp !== null && line.discount_pct_bp !== undefined) {
@@ -90,7 +141,10 @@ export function calculateBig(cart) {
   });
   if (cart.order_discount_fixed_minor !== null && cart.order_discount_fixed_minor !== undefined) {
     const targets = rows.filter((row) => row.line.kind === 'item');
-    const shares = allocate(parseMinor(cart.order_discount_fixed_minor, 'order_discount_fixed_minor'), targets.map((row) => row.subtotal));
+    const shares = allocate(
+      parseMinor(cart.order_discount_fixed_minor, 'order_discount_fixed_minor'),
+      targets.map((row) => row.subtotal),
+    );
     targets.forEach((row, index) => {
       row.discount += shares[index];
       if (row.discount > row.subtotal) row.discount = row.subtotal;
@@ -108,7 +162,8 @@ export function calculateBig(cart) {
       tax = roundDiv(taxable * rate, BP + rate, mode);
       total = taxable;
     } else {
-      const origin = line.origin_rate_bp === null || line.origin_rate_bp === undefined ? rate : BigInt(line.origin_rate_bp);
+      const origin =
+        line.origin_rate_bp === null || line.origin_rate_bp === undefined ? rate : BigInt(line.origin_rate_bp);
       const net = taxable - roundDiv(taxable * origin, BP + origin, mode);
       tax = roundDiv(net * rate, BP, mode);
       total = net + tax;
@@ -118,7 +173,12 @@ export function calculateBig(cart) {
   const sum = (key) => lines.reduce((acc, l) => acc + l[key], 0n);
   return {
     lines,
-    order: { subtotal: sum('subtotal'), discount_total: sum('discount'), tax_total: sum('tax'), grand_total: sum('total') },
+    order: {
+      subtotal: sum('subtotal'),
+      discount_total: sum('discount'),
+      tax_total: sum('tax'),
+      grand_total: sum('total'),
+    },
   };
 }
 
@@ -134,7 +194,8 @@ export function refundBig(cart, events = cart.refund_events ?? [], calculated = 
     for (const [id, quantity] of Object.entries(event)) {
       const line = byId.get(id);
       if (!line) throw new Error(`refund names an unknown line ${id}`);
-      if (!Number.isInteger(quantity) || quantity < 0) throw new RangeError('refund quantity must be a non-negative integer');
+      if (!Number.isInteger(quantity) || quantity < 0)
+        throw new RangeError('refund quantity must be a non-negative integer');
       const cumulativeQty = (refundedQty.get(id) ?? 0n) + BigInt(quantity);
       if (cumulativeQty > line.qty) throw new RangeError(`refund of line ${id} exceeds its quantity`);
       refundedQty.set(id, cumulativeQty);
@@ -161,19 +222,31 @@ export function calculate(cart) {
   const result = calculateBig(cart);
   const lines = {};
   for (const l of result.lines) {
-    lines[l.id] = { subtotal: text(l.subtotal), discount: text(l.discount), taxable: text(l.taxable), tax: text(l.tax), total: text(l.total) };
+    lines[l.id] = {
+      subtotal: text(l.subtotal),
+      discount: text(l.discount),
+      taxable: text(l.taxable),
+      tax: text(l.tax),
+      total: text(l.total),
+    };
   }
   const o = result.order;
   return {
     lines,
-    order: { subtotal: text(o.subtotal), discount_total: text(o.discount_total), tax_total: text(o.tax_total), grand_total: text(o.grand_total) },
+    order: {
+      subtotal: text(o.subtotal),
+      discount_total: text(o.discount_total),
+      tax_total: text(o.tax_total),
+      grand_total: text(o.grand_total),
+    },
   };
 }
 
 export function refund(cart, events = cart.refund_events ?? []) {
   return refundBig(cart, events).map((event) => {
     const lines = {};
-    for (const [id, amounts] of Object.entries(event.lines)) lines[id] = { total: text(amounts.total), tax: text(amounts.tax) };
+    for (const [id, amounts] of Object.entries(event.lines))
+      lines[id] = { total: text(amounts.total), tax: text(amounts.tax) };
     return { lines, total: text(event.total), tax: text(event.tax) };
   });
 }
