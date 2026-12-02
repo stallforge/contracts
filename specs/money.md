@@ -1,6 +1,6 @@
 # Money and tax calculation (version 0.1.0)
 
-**Status: provisional.** The golden vectors in `vectors/money-vectors.json` came from the earlier experiment folder. This repository's tests reproduce them with the reference function and with an independent Python implementation (the results are to be recorded in the build summary), and the only spot-check so far was made by the implementing tool itself on 2026-12-02. No human has checked a vector. A human spot-check of the vectors is a gate that must be passed and recorded before any money code is released as 1.0. Until then a rule may change, and a change must change the vectors with a recorded reason.
+**Status: checked.** The golden vectors in `vectors/money-vectors.json` are reproduced by the reference function and by an independent Python implementation. A human spot-check of twelve vectors (v01, v03, v06, v09, v11, v17, v21, v26, v40, v45, v47, v56) was recorded by jeenlabs on 2026-12-02 in the workspace freeze gate. A rule change must still change the vectors with a recorded reason.
 
 This spec tests arithmetic and rounding only. It says nothing about the tax law of any country. Tax in the core is a manual rate table that the admin edits.
 
