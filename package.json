@@ -1,0 +1,63 @@
+{
+  "name": "@stallforge/contracts",
+  "version": "0.1.0",
+  "description": "Schemas, specifications, golden vectors and tooling shared by every repository",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./brand": {
+      "types": "./types/brand.d.ts",
+      "default": "./src/brand/index.mjs"
+    },
+    "./schemas/*": "./schemas/*",
+    "./slots.json": "./slots.json",
+    "./error-codes.json": "./error-codes.json",
+    "./event-catalog.json": "./event-catalog.json",
+    "./public-surface.json": "./public-surface.json",
+    "./vectors/*": "./vectors/*",
+    "./fixtures/*": "./fixtures/*",
+    "./src/*": "./src/*",
+    "./types/*": {
+      "types": "./types/*.d.ts"
+    }
+  },
+  "files": [
+    "src",
+    "schemas",
+    "specs",
+    "vectors",
+    "fixtures",
+    "types",
+    "tools",
+    "slots.json",
+    "error-codes.json",
+    "event-catalog.json",
+    "public-surface.json"
+  ],
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc -p tsconfig.json",
+    "brand:check": "node tools/brand-check.mjs --root .",
+    "plan-ids:check": "node tools/no-plan-ids.mjs --root .",
+    "ts6:install": "npm --prefix tools/ts6 install --ignore-scripts",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@types/node": "26.6.11",
+    "husky": "9.1.7",
+    "typescript": "7.0.2"
+  }
+}
