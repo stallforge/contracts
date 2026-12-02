@@ -14,7 +14,12 @@
       "items": { "$ref": "#/$defs/column_name" }
     },
     "scalar": {
-      "anyOf": [{ "type": "string", "maxLength": 100000 }, { "type": "number" }, { "type": "boolean" }, { "type": "null" }]
+      "anyOf": [
+        { "type": "string", "maxLength": 100000 },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "null" }
+      ]
     },
     "row": {
       "type": "object",
@@ -219,7 +224,12 @@
       "additionalProperties": false,
       "required": ["operations"],
       "properties": {
-        "operations": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/$defs/batch_operation" } },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": { "$ref": "#/$defs/batch_operation" }
+        },
         "preconditions": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/precondition" } }
       }
     },
@@ -233,7 +243,53 @@
           "additionalProperties": false,
           "required": ["code", "message"],
           "properties": {
-            "code": { "type": "string", "enum": ["bad_input", "unauthenticated", "forbidden", "not_found", "conflict", "payload_too_large", "rate_limited", "internal_error", "unavailable", "version_conflict", "precondition_failed", "filter_not_allowed", "sort_not_allowed", "bad_cursor", "idempotency_key_missing", "idempotency_key_reuse", "idempotency_in_flight", "capability_denied", "not_plain", "unknown_plugin", "unknown_handler", "unknown_method", "event_not_declared", "network_domain_denied", "network_address_denied", "network_failed", "network_timeout", "bad_response_json", "secret_not_readable", "secret_not_set", "unknown_setting", "slot_conflict", "sdk_range_not_supported", "manifest_invalid", "handler_failed", "bad_webhook_response", "dispose_timeout", "amount_out_of_range", "unknown_currency", "refund_rejected", "not_configured", "card_declined"] },
+            "code": {
+              "type": "string",
+              "enum": [
+                "bad_input",
+                "unauthenticated",
+                "forbidden",
+                "not_found",
+                "conflict",
+                "payload_too_large",
+                "rate_limited",
+                "internal_error",
+                "unavailable",
+                "version_conflict",
+                "precondition_failed",
+                "filter_not_allowed",
+                "sort_not_allowed",
+                "bad_cursor",
+                "idempotency_key_missing",
+                "idempotency_key_reuse",
+                "idempotency_in_flight",
+                "capability_denied",
+                "not_plain",
+                "unknown_plugin",
+                "unknown_handler",
+                "unknown_method",
+                "event_not_declared",
+                "network_domain_denied",
+                "network_address_denied",
+                "network_failed",
+                "network_timeout",
+                "bad_response_json",
+                "secret_not_readable",
+                "secret_not_set",
+                "unknown_setting",
+                "slot_conflict",
+                "sdk_range_not_supported",
+                "manifest_invalid",
+                "handler_failed",
+                "bad_webhook_response",
+                "dispose_timeout",
+                "amount_out_of_range",
+                "unknown_currency",
+                "refund_rejected",
+                "not_configured",
+                "card_declined"
+              ]
+            },
             "message": { "type": "string", "maxLength": 2000 },
             "details": { "anyOf": [{ "type": "object" }, { "type": "null" }] },
             "request_id": { "type": "string", "maxLength": 200 }

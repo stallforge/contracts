@@ -59,7 +59,8 @@ function checkValue(name, type, nullable, value) {
     if (!nullable) throw bad(`column "${name}" is not nullable`, { reason: 'not_nullable', column: name });
     return;
   }
-  if (!VALUE_CHECKS[type](value)) throw bad(`column "${name}" must be a valid ${type}`, { reason: 'bad_value', column: name, type });
+  if (!VALUE_CHECKS[type](value))
+    throw bad(`column "${name}" must be a valid ${type}`, { reason: 'bad_value', column: name, type });
 }
 
 function compareValues(type, a, b) {
@@ -102,8 +103,11 @@ function matches(type, value, condition) {
 function checkCondition(column, type, condition) {
   if (condition === null || typeof condition !== 'object') return checkValue(column, type, true, condition);
   for (const [op, operand] of Object.entries(condition)) {
-    if (op === 'in') operand.forEach((item) => checkValue(column, type, true, item));
-    else checkValue(column, type, op === 'eq' || op === 'ne', operand);
+    if (op === 'in') {
+      for (const item of operand) checkValue(column, type, true, item);
+    } else {
+      checkValue(column, type, op === 'eq' || op === 'ne', operand);
+    }
   }
   return undefined;
 }
@@ -124,11 +128,13 @@ function buildMeta(table) {
 }
 
 function checkScope(scope) {
-  const good = scope && typeof scope.tenant === 'string' && scope.tenant && typeof scope.store === 'string' && scope.store;
+  const good =
+    scope && typeof scope.tenant === 'string' && scope.tenant && typeof scope.store === 'string' && scope.store;
   if (!good) throw new DataError('internal_error', 'the host must supply a tenant and a store scope', null);
 }
 
-const encodeCursor = (sig, value, id) => Buffer.from(JSON.stringify({ s: sig, v: value ?? null, i: id })).toString('base64url');
+const encodeCursor = (sig, value, id) =>
+  Buffer.from(JSON.stringify({ s: sig, v: value ?? null, i: id })).toString('base64url');
 
 function decodeCursor(cursor, sig) {
   let parsed;
@@ -165,19 +171,26 @@ export function createReferenceStore({ now = () => new Date(), newId = () => uui
 
   function checkRow(meta, row, partial) {
     for (const [name, value] of Object.entries(row)) {
-      if (RESERVED.includes(name)) throw bad(`column "${name}" is reserved because the host sets it`, { reason: 'reserved_column', column: name });
+      if (RESERVED.includes(name))
+        throw bad(`column "${name}" is reserved because the host sets it`, { reason: 'reserved_column', column: name });
       const column = meta.columns.get(name);
-      if (!column) throw bad(`column "${name}" is not declared in table "${meta.name}"`, { reason: 'unknown_column', column: name });
+      if (!column)
+        throw bad(`column "${name}" is not declared in table "${meta.name}"`, {
+          reason: 'unknown_column',
+          column: name,
+        });
       checkValue(name, column.type, column.nullable, value);
     }
     if (!partial) {
       for (const [name, column] of meta.columns) {
-        if (!(name in row) && !column.nullable) throw bad(`column "${name}" is required`, { reason: 'missing_column', column: name });
+        if (!(name in row) && !column.nullable)
+          throw bad(`column "${name}" is required`, { reason: 'missing_column', column: name });
       }
     }
   }
 
-  const fillRow = (meta, row) => Object.fromEntries([...meta.columns.keys()].map((name) => [name, structuredClone(row[name] ?? null)]));
+  const fillRow = (meta, row) =>
+    Object.fromEntries([...meta.columns.keys()].map((name) => [name, structuredClone(row[name] ?? null)]));
 
   function findConflict(map, meta, candidate, excludeId) {
     for (const set of meta.uniques) {
@@ -198,12 +211,16 @@ export function createReferenceStore({ now = () => new Date(), newId = () => uui
   function checkFields(meta, fields) {
     for (const name of fields ?? []) {
       if (!meta.columns.has(name) && !OUTPUT_HOST_COLUMNS.includes(name)) {
-        throw bad(`field "${name}" is not declared in table "${meta.name}"`, { reason: 'unknown_column', column: name });
+        throw bad(`field "${name}" is not declared in table "${meta.name}"`, {
+          reason: 'unknown_column',
+          column: name,
+        });
       }
     }
   }
 
-  const notFound = (table, id) => new DataError('not_found', `row ${id} was not found in table ${table}`, { table, id });
+  const notFound = (table, id) =>
+    new DataError('not_found', `row ${id} was not found in table ${table}`, { table, id });
 
   function doInsert(ctx, journal, input) {
     const meta = metaFor(ctx.plugin, input.table);
@@ -211,7 +228,8 @@ export function createReferenceStore({ now = () => new Date(), newId = () => uui
     const map = rowsFor(ctx.scope, ctx.plugin, meta);
     const filled = fillRow(meta, input.row);
     const clash = findConflict(map, meta, filled, null);
-    if (clash) throw new DataError('conflict', 'a row with the same key already exists', { table: meta.name, key: clash });
+    if (clash)
+      throw new DataError('conflict', 'a row with the same key already exists', { table: meta.name, key: clash });
     const stamp = now().toISOString();
     const stored = { id: newId(), version: 1, created_at: stamp, updated_at: stamp, ...filled };
     map.set(stored.id, stored);
@@ -250,9 +268,15 @@ export function createReferenceStore({ now = () => new Date(), newId = () => uui
         actual: found.version,
       });
     }
-    const next = { ...found, ...structuredClone(input.patch), version: found.version + 1, updated_at: now().toISOString() };
+    const next = {
+      ...found,
+      ...structuredClone(input.patch),
+      version: found.version + 1,
+      updated_at: now().toISOString(),
+    };
     const clash = findConflict(map, meta, next, found.id);
-    if (clash) throw new DataError('conflict', 'a row with the same key already exists', { table: meta.name, key: clash });
+    if (clash)
+      throw new DataError('conflict', 'a row with the same key already exists', { table: meta.name, key: clash });
     map.set(found.id, next);
     journal.push(() => map.set(found.id, found));
     return next;
@@ -292,27 +316,41 @@ export function createReferenceStore({ now = () => new Date(), newId = () => uui
     const known = (column) => column === 'id' || meta.columns.has(column);
     const where = input.where ?? {};
     const conditions = Object.entries(where).map(([column, condition]) => {
-      if (!known(column)) throw bad(`column "${column}" is not declared in table "${meta.name}"`, { reason: 'unknown_column', column });
+      if (!known(column))
+        throw bad(`column "${column}" is not declared in table "${meta.name}"`, { reason: 'unknown_column', column });
       if (!meta.queryable.has(column)) {
-        throw new DataError('filter_not_allowed', `column "${column}" has no declared index`, { table: meta.name, column });
+        throw new DataError('filter_not_allowed', `column "${column}" has no declared index`, {
+          table: meta.name,
+          column,
+        });
       }
       checkCondition(column, typeOf(column), condition);
       return [column, typeOf(column), condition];
     });
     const sort = input.order_by ?? { column: 'id', direction: 'asc' };
-    if (!known(sort.column)) throw bad(`column "${sort.column}" is not declared in table "${meta.name}"`, { reason: 'unknown_column', column: sort.column });
+    if (!known(sort.column))
+      throw bad(`column "${sort.column}" is not declared in table "${meta.name}"`, {
+        reason: 'unknown_column',
+        column: sort.column,
+      });
     if (!meta.queryable.has(sort.column)) {
-      throw new DataError('sort_not_allowed', `column "${sort.column}" has no declared index`, { table: meta.name, column: sort.column });
+      throw new DataError('sort_not_allowed', `column "${sort.column}" has no declared index`, {
+        table: meta.name,
+        column: sort.column,
+      });
     }
     const sortType = typeOf(sort.column);
     const sign = sort.direction === 'desc' ? -1 : 1;
-    const compare = (a, b) => sign * (compareValues(sortType, a[sort.column], b[sort.column]) || compareValues('text', a.id, b.id));
+    const compare = (a, b) =>
+      sign * (compareValues(sortType, a[sort.column], b[sort.column]) || compareValues('text', a.id, b.id));
     const signature = crypto
       .createHash('sha256')
       .update(JSON.stringify([meta.name, where, input.order_by ?? null]))
       .digest('hex')
       .slice(0, 16);
-    let items = [...map.values()].filter((row) => conditions.every(([column, type, condition]) => matches(type, row[column], condition)));
+    let items = [...map.values()].filter((row) =>
+      conditions.every(([column, type, condition]) => matches(type, row[column], condition)),
+    );
     items.sort(compare);
     if (input.cursor !== undefined && input.cursor !== null) {
       const at = decodeCursor(input.cursor, signature);
@@ -341,7 +379,9 @@ export function createReferenceStore({ now = () => new Date(), newId = () => uui
           throw bad('key is not a declared unique key', { reason: 'not_a_unique_key', key: columns });
         }
         for (const column of columns) checkValue(column, meta.columns.get(column).type, false, condition.key[column]);
-        holds = ![...map.values()].some((row) => columns.every((column) => equal(meta.columns.get(column).type, row[column], condition.key[column])));
+        holds = ![...map.values()].some((row) =>
+          columns.every((column) => equal(meta.columns.get(column).type, row[column], condition.key[column])),
+        );
       }
       if (!holds) {
         throw new DataError('precondition_failed', `precondition ${index} (${condition.kind}) did not hold`, {
@@ -375,7 +415,8 @@ export function createReferenceStore({ now = () => new Date(), newId = () => uui
         try {
           results.push(applyOne(ctx, journal, operation));
         } catch (error) {
-          if (error instanceof DataError) throw new DataError(error.code, error.message, { ...(error.details ?? {}), batch_index: index });
+          if (error instanceof DataError)
+            throw new DataError(error.code, error.message, { ...(error.details ?? {}), batch_index: index });
           throw error;
         }
       });
@@ -393,7 +434,8 @@ export function createReferenceStore({ now = () => new Date(), newId = () => uui
     },
     execute(scope, plugin, op, input) {
       checkScope(scope);
-      if (!OPERATIONS.includes(op)) throw new DataError('unknown_method', `data operation "${op}" does not exist`, null);
+      if (!OPERATIONS.includes(op))
+        throw new DataError('unknown_method', `data operation "${op}" does not exist`, null);
       const validate = validators[op];
       if (!validate(input)) {
         const errors = validate.errors.slice(0, 10).map((e) => `${e.instancePath || '(input)'}: ${e.message}`);

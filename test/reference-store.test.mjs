@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { DataError, OPERATIONS, createReferenceStore } from '../src/data-api/reference-store.mjs';
+import { createReferenceStore, DataError, OPERATIONS } from '../src/data-api/reference-store.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'fixtures/plugins/kitchen-sink/plugin.json'), 'utf8'));
@@ -15,7 +15,15 @@ function fresh() {
   store.declare('shop', manifest.tables);
   return store;
 }
-const payment = (n, extra = {}) => ({ order_id: `o${n}`, event_id: `e${n}`, status: 'created', amount: '1000', attempts: 0, settled: false, ...extra });
+const payment = (n, extra = {}) => ({
+  order_id: `o${n}`,
+  event_id: `e${n}`,
+  status: 'created',
+  amount: '1000',
+  attempts: 0,
+  settled: false,
+  ...extra,
+});
 const insert = (store, scope, row) => store.execute(scope, 'shop', 'insert', { table: 'payments', row });
 const fails = (fn, code) =>
   assert.throws(fn, (error) => {
@@ -47,7 +55,13 @@ test('insert returns the host columns, hides the scope and stores a copy', () =>
 
 test('insert refuses unknown, reserved and missing columns, a plugin id and every wrong value type', () => {
   const store = fresh();
-  for (const row of [{ ...payment(1), nope: 1 }, { ...payment(2), id: 'mine' }, { ...payment(3), tenant_id: 't9' }, { ...payment(4), store_id: 's9' }, { ...payment(5), version: 5 }]) {
+  for (const row of [
+    { ...payment(1), nope: 1 },
+    { ...payment(2), id: 'mine' },
+    { ...payment(3), tenant_id: 't9' },
+    { ...payment(4), store_id: 's9' },
+    { ...payment(5), version: 5 },
+  ]) {
     fails(() => insert(store, A, row), 'bad_input');
   }
   const { status, ...missing } = payment(6);
@@ -75,7 +89,16 @@ test('insert refuses unknown, reserved and missing columns, a plugin id and ever
 test('timestamps, big amounts and json values are accepted when valid', () => {
   const store = fresh();
   insert(store, A, payment(1, { captured_at: '2026-12-02T10:00:00Z' }));
-  insert(store, A, payment(2, { captured_at: '2026-12-02T10:00:00.123Z', amount: '9223372036854775807', external_ref: '12345678901234567', raw: { a: [1, 'b', null] } }));
+  insert(
+    store,
+    A,
+    payment(2, {
+      captured_at: '2026-12-02T10:00:00.123Z',
+      amount: '9223372036854775807',
+      external_ref: '12345678901234567',
+      raw: { a: [1, 'b', null] },
+    }),
+  );
   assert.equal(store.rowCount(A, 'shop', 'payments'), 2);
 });
 
@@ -102,26 +125,72 @@ test('update needs the stored version, bumps it and keeps keys unique', () => {
   const store = fresh();
   const row = insert(store, A, payment(1));
   const other = insert(store, A, payment(2));
-  const next = store.execute(A, 'shop', 'update', { table: 'payments', id: row.id, patch: { status: 'captured' }, expected_version: 1 });
+  const next = store.execute(A, 'shop', 'update', {
+    table: 'payments',
+    id: row.id,
+    patch: { status: 'captured' },
+    expected_version: 1,
+  });
   assert.equal(next.version, 2);
   assert.equal(next.status, 'captured');
   assert.equal(next.event_id, 'e1');
   assert.equal(next.created_at, row.created_at);
   assert.throws(
-    () => store.execute(A, 'shop', 'update', { table: 'payments', id: row.id, patch: { status: 'x' }, expected_version: 1 }),
-    (error) => error.code === 'version_conflict' && error.details.expected === 1 && error.details.actual === 2
+    () =>
+      store.execute(A, 'shop', 'update', {
+        table: 'payments',
+        id: row.id,
+        patch: { status: 'x' },
+        expected_version: 1,
+      }),
+    (error) => error.code === 'version_conflict' && error.details.expected === 1 && error.details.actual === 2,
   );
-  fails(() => store.execute(A, 'shop', 'update', { table: 'payments', id: other.id, patch: { event_id: 'e1' }, expected_version: 1 }), 'conflict');
-  fails(() => store.execute(A, 'shop', 'update', { table: 'payments', id: other.id, patch: { version: 9 }, expected_version: 1 }), 'bad_input');
-  fails(() => store.execute(A, 'shop', 'update', { table: 'payments', id: 'missing', patch: { status: 'x' }, expected_version: 1 }), 'not_found');
-  fails(() => store.execute(A, 'shop', 'update', { table: 'payments', id: row.id, patch: { status: 'x' } }), 'bad_input');
+  fails(
+    () =>
+      store.execute(A, 'shop', 'update', {
+        table: 'payments',
+        id: other.id,
+        patch: { event_id: 'e1' },
+        expected_version: 1,
+      }),
+    'conflict',
+  );
+  fails(
+    () =>
+      store.execute(A, 'shop', 'update', {
+        table: 'payments',
+        id: other.id,
+        patch: { version: 9 },
+        expected_version: 1,
+      }),
+    'bad_input',
+  );
+  fails(
+    () =>
+      store.execute(A, 'shop', 'update', {
+        table: 'payments',
+        id: 'missing',
+        patch: { status: 'x' },
+        expected_version: 1,
+      }),
+    'not_found',
+  );
+  fails(
+    () => store.execute(A, 'shop', 'update', { table: 'payments', id: row.id, patch: { status: 'x' } }),
+    'bad_input',
+  );
 });
 
 test('delete with and without an expected version', () => {
   const store = fresh();
   const row = insert(store, A, payment(1));
-  fails(() => store.execute(A, 'shop', 'delete', { table: 'payments', id: row.id, expected_version: 2 }), 'version_conflict');
-  assert.deepEqual(store.execute(A, 'shop', 'delete', { table: 'payments', id: row.id, expected_version: 1 }), { deleted: true });
+  fails(
+    () => store.execute(A, 'shop', 'delete', { table: 'payments', id: row.id, expected_version: 2 }),
+    'version_conflict',
+  );
+  assert.deepEqual(store.execute(A, 'shop', 'delete', { table: 'payments', id: row.id, expected_version: 1 }), {
+    deleted: true,
+  });
   fails(() => store.execute(A, 'shop', 'delete', { table: 'payments', id: row.id }), 'not_found');
   const second = insert(store, A, payment(2));
   assert.deepEqual(store.execute(A, 'shop', 'delete', { table: 'payments', id: second.id }), { deleted: true });
@@ -150,7 +219,12 @@ test('list sorts on an indexed column in both directions and pages without gaps'
     const out = [];
     let cursor = null;
     do {
-      const page = store.execute(A, 'shop', 'list', { table: 'payments', order_by: { column: 'order_id', direction }, limit: 2, ...(cursor ? { cursor } : {}) });
+      const page = store.execute(A, 'shop', 'list', {
+        table: 'payments',
+        order_by: { column: 'order_id', direction },
+        limit: 2,
+        ...(cursor ? { cursor } : {}),
+      });
       out.push(...page.items.map((row) => row.order_id));
       cursor = page.next_cursor;
     } while (cursor);
@@ -166,21 +240,51 @@ test('list filters: equality, in, comparison, null and field selection', () => {
   insert(store, A, payment(2, { status: 'captured', captured_at: '2026-12-01T00:00:00Z' }));
   insert(store, A, payment(3, { status: 'captured', captured_at: '2026-12-03T00:00:00.5Z' }));
   const list = (where, extra = {}) => store.execute(A, 'shop', 'list', { table: 'payments', where, ...extra }).items;
-  assert.deepEqual(list({ status: 'captured' }).map((r) => r.order_id), ['o2', 'o3']);
-  assert.deepEqual(list({ status: { in: ['created', 'declined'] } }).map((r) => r.order_id), ['o1']);
-  assert.deepEqual(list({ status: { ne: 'captured' } }).map((r) => r.order_id), ['o1']);
-  assert.deepEqual(list({ captured_at: { gt: '2026-12-02T00:00:00Z' } }).map((r) => r.order_id), ['o3']);
-  assert.deepEqual(list({ captured_at: null }).map((r) => r.order_id), ['o1']);
-  assert.deepEqual(list({ order_id: 'o2', status: 'captured' }).map((r) => r.order_id), ['o2']);
-  assert.deepEqual(list({ status: 'captured' }, { fields: ['order_id'] }).map((r) => Object.keys(r).sort()), [['id', 'order_id'], ['id', 'order_id']]);
+  assert.deepEqual(
+    list({ status: 'captured' }).map((r) => r.order_id),
+    ['o2', 'o3'],
+  );
+  assert.deepEqual(
+    list({ status: { in: ['created', 'declined'] } }).map((r) => r.order_id),
+    ['o1'],
+  );
+  assert.deepEqual(
+    list({ status: { ne: 'captured' } }).map((r) => r.order_id),
+    ['o1'],
+  );
+  assert.deepEqual(
+    list({ captured_at: { gt: '2026-12-02T00:00:00Z' } }).map((r) => r.order_id),
+    ['o3'],
+  );
+  assert.deepEqual(
+    list({ captured_at: null }).map((r) => r.order_id),
+    ['o1'],
+  );
+  assert.deepEqual(
+    list({ order_id: 'o2', status: 'captured' }).map((r) => r.order_id),
+    ['o2'],
+  );
+  assert.deepEqual(
+    list({ status: 'captured' }, { fields: ['order_id'] }).map((r) => Object.keys(r).sort()),
+    [
+      ['id', 'order_id'],
+      ['id', 'order_id'],
+    ],
+  );
 });
 
 test('filters and sorts are only allowed on columns with a declared index', () => {
   const store = fresh();
   insert(store, A, payment(1));
   fails(() => store.execute(A, 'shop', 'list', { table: 'payments', where: { amount: '1000' } }), 'filter_not_allowed');
-  fails(() => store.execute(A, 'shop', 'list', { table: 'payments', where: { attempts: { gt: 0 } } }), 'filter_not_allowed');
-  fails(() => store.execute(A, 'shop', 'list', { table: 'payments', order_by: { column: 'attempts' } }), 'sort_not_allowed');
+  fails(
+    () => store.execute(A, 'shop', 'list', { table: 'payments', where: { attempts: { gt: 0 } } }),
+    'filter_not_allowed',
+  );
+  fails(
+    () => store.execute(A, 'shop', 'list', { table: 'payments', order_by: { column: 'attempts' } }),
+    'sort_not_allowed',
+  );
   fails(() => store.execute(A, 'shop', 'list', { table: 'payments', where: { nope: 1 } }), 'bad_input');
   fails(() => store.execute(A, 'shop', 'list', { table: 'payments', order_by: { column: 'nope' } }), 'bad_input');
   assert.equal(store.execute(A, 'shop', 'list', { table: 'payments', where: { event_id: 'e1' } }).items.length, 1);
@@ -189,13 +293,35 @@ test('filters and sorts are only allowed on columns with a declared index', () =
 test('limit bounds, odd filter shapes and bad cursors are refused', () => {
   const store = fresh();
   for (let n = 1; n <= 3; n += 1) insert(store, A, payment(n));
-  for (const limit of [0, 201, 1.5, '2']) fails(() => store.execute(A, 'shop', 'list', { table: 'payments', limit }), 'bad_input');
+  for (const limit of [0, 201, 1.5, '2'])
+    fails(() => store.execute(A, 'shop', 'list', { table: 'payments', limit }), 'bad_input');
   fails(() => store.execute(A, 'shop', 'list', { table: 'payments', where: { status: { $ne: 'x' } } }), 'bad_input');
-  fails(() => store.execute(A, 'shop', 'list', { table: 'payments', where: { status: { gt: 'a', extra: 1 } } }), 'bad_input');
+  fails(
+    () => store.execute(A, 'shop', 'list', { table: 'payments', where: { status: { gt: 'a', extra: 1 } } }),
+    'bad_input',
+  );
   fails(() => store.execute(A, 'shop', 'list', { table: 'payments', cursor: 'garbage' }), 'bad_cursor');
   const page = store.execute(A, 'shop', 'list', { table: 'payments', limit: 1 });
-  fails(() => store.execute(A, 'shop', 'list', { table: 'payments', limit: 1, where: { status: 'created' }, cursor: page.next_cursor }), 'bad_cursor');
-  fails(() => store.execute(A, 'shop', 'list', { table: 'payments', limit: 1, order_by: { column: 'order_id' }, cursor: page.next_cursor }), 'bad_cursor');
+  fails(
+    () =>
+      store.execute(A, 'shop', 'list', {
+        table: 'payments',
+        limit: 1,
+        where: { status: 'created' },
+        cursor: page.next_cursor,
+      }),
+    'bad_cursor',
+  );
+  fails(
+    () =>
+      store.execute(A, 'shop', 'list', {
+        table: 'payments',
+        limit: 1,
+        order_by: { column: 'order_id' },
+        cursor: page.next_cursor,
+      }),
+    'bad_cursor',
+  );
 });
 
 test('two scopes never see each other and the same unique key can exist in both', () => {
@@ -207,7 +333,16 @@ test('two scopes never see each other and the same unique key can exist in both'
   assert.equal(store.execute(B, 'shop', 'list', { table: 'payments' }).items.length, 1);
   assert.notEqual(store.execute(B, 'shop', 'list', { table: 'payments' }).items[0].id, mine.id);
   fails(() => store.execute(B, 'shop', 'get', { table: 'payments', id: mine.id }), 'not_found');
-  fails(() => store.execute(B, 'shop', 'update', { table: 'payments', id: mine.id, patch: { status: 'x' }, expected_version: 1 }), 'not_found');
+  fails(
+    () =>
+      store.execute(B, 'shop', 'update', {
+        table: 'payments',
+        id: mine.id,
+        patch: { status: 'x' },
+        expected_version: 1,
+      }),
+    'not_found',
+  );
   fails(() => store.execute(B, 'shop', 'delete', { table: 'payments', id: mine.id }), 'not_found');
   assert.equal(store.execute(A, 'shop', 'get', { table: 'payments', id: mine.id }).status, 'created');
 });
@@ -219,8 +354,14 @@ test('a plugin cannot pass a scope and cannot reach another plugin table', () =>
   fails(() => store.execute(A, 'shop', 'insert', { table: 'payments', row: payment(1), store_id: 's9' }), 'bad_input');
   fails(() => store.execute(A, 'intruder', 'list', { table: 'payments' }), 'bad_input');
   fails(() => store.execute(A, 'shop', 'list', { table: 'unknown_table' }), 'bad_input');
-  assert.throws(() => store.execute({ tenant: '', store: 's1' }, 'shop', 'list', { table: 'payments' }), (error) => error.code === 'internal_error');
-  assert.throws(() => store.execute(undefined, 'shop', 'list', { table: 'payments' }), (error) => error.code === 'internal_error');
+  assert.throws(
+    () => store.execute({ tenant: '', store: 's1' }, 'shop', 'list', { table: 'payments' }),
+    (error) => error.code === 'internal_error',
+  );
+  assert.throws(
+    () => store.execute(undefined, 'shop', 'list', { table: 'payments' }),
+    (error) => error.code === 'internal_error',
+  );
 });
 
 test('adversarial inputs are refused and nothing from another scope leaks', () => {
@@ -252,7 +393,10 @@ test('adversarial inputs are refused and nothing from another scope leaks', () =
       assert.ok(error instanceof DataError, `${JSON.stringify(attack)} threw ${error}`);
       continue;
     }
-    assert.ok(result.items.every((row) => row.status !== 'secret-b'), `leak with ${JSON.stringify(attack)}`);
+    assert.ok(
+      result.items.every((row) => row.status !== 'secret-b'),
+      `leak with ${JSON.stringify(attack)}`,
+    );
   }
 });
 
@@ -260,13 +404,28 @@ test('insert_if_absent returns the existing row the second time and refuses a ke
   const store = fresh();
   const first = store.execute(A, 'shop', 'insert_if_absent', { table: 'payments', row: payment(1), key: ['event_id'] });
   assert.equal(first.inserted, true);
-  const second = store.execute(A, 'shop', 'insert_if_absent', { table: 'payments', row: payment(1, { status: 'other' }), key: ['event_id'] });
+  const second = store.execute(A, 'shop', 'insert_if_absent', {
+    table: 'payments',
+    row: payment(1, { status: 'other' }),
+    key: ['event_id'],
+  });
   assert.equal(second.inserted, false);
   assert.equal(second.row.id, first.row.id);
   assert.equal(second.row.status, 'created');
   assert.equal(store.rowCount(A, 'shop', 'payments'), 1);
-  fails(() => store.execute(A, 'shop', 'insert_if_absent', { table: 'payments', row: payment(2), key: ['order_id'] }), 'bad_input');
-  fails(() => store.execute(A, 'shop', 'insert_if_absent', { table: 'payments', row: payment(3, { event_id: null }), key: ['event_id'] }), 'bad_input');
+  fails(
+    () => store.execute(A, 'shop', 'insert_if_absent', { table: 'payments', row: payment(2), key: ['order_id'] }),
+    'bad_input',
+  );
+  fails(
+    () =>
+      store.execute(A, 'shop', 'insert_if_absent', {
+        table: 'payments',
+        row: payment(3, { event_id: null }),
+        key: ['event_id'],
+      }),
+    'bad_input',
+  );
 });
 
 test('batch applies every operation in order and returns one result each', () => {
@@ -298,7 +457,7 @@ test('batch is all or nothing: a failing operation undoes the earlier ones', () 
           { op: 'delete', table: 'payments', id: 'missing' },
         ],
       }),
-    (error) => error.code === 'not_found' && error.details.batch_index === 2
+    (error) => error.code === 'not_found' && error.details.batch_index === 2,
   );
   assert.equal(store.rowCount(A, 'shop', 'payments'), 1);
   const after = store.execute(A, 'shop', 'get', { table: 'payments', id: base.id });
@@ -314,13 +473,26 @@ test('a failed precondition applies nothing, and the duplicate-event pattern cha
     store.execute(A, 'shop', 'batch', {
       preconditions: [{ kind: 'row_absent', table: 'payments', key: { event_id: eventId } }],
       operations: [
-        { op: 'insert', table: 'payments', row: payment(100 + Number(eventId.slice(1)), { event_id: eventId, status: 'event' }) },
-        { op: 'update', table: 'payments', id: base.id, patch: { attempts: 1 }, expected_version: store.execute(A, 'shop', 'get', { table: 'payments', id: base.id }).version },
+        {
+          op: 'insert',
+          table: 'payments',
+          row: payment(100 + Number(eventId.slice(1)), { event_id: eventId, status: 'event' }),
+        },
+        {
+          op: 'update',
+          table: 'payments',
+          id: base.id,
+          patch: { attempts: 1 },
+          expected_version: store.execute(A, 'shop', 'get', { table: 'payments', id: base.id }).version,
+        },
       ],
     });
   deliver('e7');
   assert.equal(store.execute(A, 'shop', 'get', { table: 'payments', id: base.id }).version, 2);
-  assert.throws(() => deliver('e7'), (error) => error.code === 'precondition_failed' && error.details.index === 0);
+  assert.throws(
+    () => deliver('e7'),
+    (error) => error.code === 'precondition_failed' && error.details.index === 0,
+  );
   assert.equal(store.execute(A, 'shop', 'get', { table: 'payments', id: base.id }).version, 2);
   assert.equal(store.rowCount(A, 'shop', 'payments'), 2);
 });
@@ -328,12 +500,19 @@ test('a failed precondition applies nothing, and the duplicate-event pattern cha
 test('the other precondition kinds hold and fail as written', () => {
   const store = fresh();
   const row = insert(store, A, payment(1));
-  const run = (preconditions) => store.execute(A, 'shop', 'batch', { preconditions, operations: [{ op: 'insert', table: 'payments', row: payment(50) }] });
+  const run = (preconditions) =>
+    store.execute(A, 'shop', 'batch', {
+      preconditions,
+      operations: [{ op: 'insert', table: 'payments', row: payment(50) }],
+    });
   fails(() => run([{ kind: 'row_exists', table: 'payments', id: 'missing' }]), 'precondition_failed');
   fails(() => run([{ kind: 'version_is', table: 'payments', id: row.id, version: 2 }]), 'precondition_failed');
   fails(() => run([{ kind: 'row_absent', table: 'payments', key: { order_id: 'o1' } }]), 'bad_input');
   assert.equal(store.rowCount(A, 'shop', 'payments'), 1);
-  run([{ kind: 'row_exists', table: 'payments', id: row.id }, { kind: 'version_is', table: 'payments', id: row.id, version: 1 }]);
+  run([
+    { kind: 'row_exists', table: 'payments', id: row.id },
+    { kind: 'version_is', table: 'payments', id: row.id, version: 1 },
+  ]);
   assert.equal(store.rowCount(A, 'shop', 'payments'), 2);
 });
 
