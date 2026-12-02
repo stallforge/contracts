@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Schemas, specifications, golden vectors and tooling shared by every repository",
   "license": "Apache-2.0",
-  "private": true,
+  "private": false,
   "type": "module",
   "engines": {
     "node": ">=24.15.0"
@@ -33,11 +33,18 @@
     "vectors",
     "fixtures",
     "types",
-    "tools",
     "slots.json",
     "error-codes.json",
     "event-catalog.json",
-    "public-surface.json"
+    "public-surface.json",
+    "tools/bootstrap-repo.mjs",
+    "tools/brand-check.mjs",
+    "tools/no-plan-ids.mjs",
+    "tools/surface-diff.mjs",
+    "tools/surface-files.mjs",
+    "tools/lib",
+    "tools/ts6/package.json",
+    "tools/ts6/package-lock.json"
   ],
   "scripts": {
     "test": "node --test \"test/**/*.test.mjs\"",
