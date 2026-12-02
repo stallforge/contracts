@@ -32,5 +32,5 @@ test('required must be a boolean, with a readable error that names the field', (
 test('the schema declares required, the kitchen-sink manifest uses it, and the fixtures ask for the current sdk range', () => {
   assert.equal(MANIFEST_SCHEMA.properties.required.type, 'boolean');
   assert.equal(fixture('kitchen-sink').required, false);
-  for (const name of ['hello', 'postgres', 'kitchen-sink']) assert.equal(fixture(name).sdk, '^0.2.0', name);
+  for (const name of ['hello', 'postgres', 'kitchen-sink']) assert.equal(fixture(name).sdk, '^0.3.0', name);
 });
