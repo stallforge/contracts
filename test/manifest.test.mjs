@@ -4,7 +4,12 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { MALFORMED } from '../fixtures/malformed.mjs';
-import { MANIFEST_SCHEMA, normalizeManifest, validateManifest, validateManifestText } from '../src/manifest/validate.mjs';
+import {
+  MANIFEST_SCHEMA,
+  normalizeManifest,
+  validateManifest,
+  validateManifestText,
+} from '../src/manifest/validate.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = (name) => JSON.parse(fs.readFileSync(path.join(root, 'fixtures/plugins', name, 'plugin.json'), 'utf8'));
@@ -44,12 +49,16 @@ for (const item of MALFORMED) {
     const result = validateManifest(manifest);
     assert.equal(result.ok, false, 'the manifest should be rejected');
     const found = result.errors.find((error) => error.startsWith(`${item.path}:`) && error.includes(item.snippet));
-    assert.ok(found, `expected an error at ${item.path} containing "${item.snippet}"; got: ${result.errors.join(' | ')}`);
+    assert.ok(
+      found,
+      `expected an error at ${item.path} containing "${item.snippet}"; got: ${result.errors.join(' | ')}`,
+    );
   });
 }
 
 test('every malformed case starts from a manifest that is valid before the change', () => {
-  for (const name of new Set(MALFORMED.map((item) => item.base))) assert.equal(validateManifest(fixture(name)).ok, true, name);
+  for (const name of new Set(MALFORMED.map((item) => item.base)))
+    assert.equal(validateManifest(fixture(name)).ok, true, name);
 });
 
 test('normalizeManifest fills empty defaults and does not change its input', () => {
@@ -65,7 +74,15 @@ test('normalizeManifest fills empty defaults and does not change its input', () 
 });
 
 test('the schema asks for the required fields and nothing else', () => {
-  assert.deepEqual([...MANIFEST_SCHEMA.required].sort(), ['capabilities', 'license', 'manifest_version', 'name', 'sdk', 'type', 'version']);
+  assert.deepEqual([...MANIFEST_SCHEMA.required].sort(), [
+    'capabilities',
+    'license',
+    'manifest_version',
+    'name',
+    'sdk',
+    'type',
+    'version',
+  ]);
   assert.equal(MANIFEST_SCHEMA.additionalProperties, false);
 });
 
@@ -87,19 +104,26 @@ test('a secret setting is declared as type secret, has no default, and the schem
     Object.assign(changed.settings[0], extra);
     const result = validateManifest(changed);
     assert.equal(result.ok, false, JSON.stringify(extra));
-    assert.ok(result.errors.some((error) => error.startsWith('/settings/0/') && error.includes('not allowed')), result.errors.join(' | '));
+    assert.ok(
+      result.errors.some((error) => error.startsWith('/settings/0/') && error.includes('not allowed')),
+      result.errors.join(' | '),
+    );
   }
 });
 
 test('a plugin table never declares the host columns, and the validator refuses them', () => {
   const manifest = fixture('kitchen-sink');
   const reserved = ['id', 'tenant_id', 'store_id', 'version', 'created_at', 'updated_at'];
-  for (const table of manifest.tables) for (const column of table.columns) assert.ok(!reserved.includes(column.name), column.name);
+  for (const table of manifest.tables)
+    for (const column of table.columns) assert.ok(!reserved.includes(column.name), column.name);
   for (const name of reserved) {
     const changed = structuredClone(manifest);
     changed.tables[0].columns[0].name = name;
     const result = validateManifest(changed);
     assert.equal(result.ok, false, name);
-    assert.ok(result.errors.some((error) => error.startsWith('/tables/0/columns/0/name:') && error.includes('reserved')), name);
+    assert.ok(
+      result.errors.some((error) => error.startsWith('/tables/0/columns/0/name:') && error.includes('reserved')),
+      name,
+    );
   }
 });
