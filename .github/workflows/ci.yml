@@ -23,4 +23,5 @@ jobs:
       - run: npm run typecheck
       - run: npm run brand:check
       - run: npm run plan-ids:check
+      - run: npm run slot-shapes:check
       - run: npm test

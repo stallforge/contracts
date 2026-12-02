@@ -1,6 +1,6 @@
 {
   "name": "@stallforge/contracts",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Schemas, specifications, golden vectors and tooling shared by every repository",
   "license": "Apache-2.0",
   "private": false,
@@ -24,7 +24,8 @@
     "./src/*": "./src/*",
     "./types/*": {
       "types": "./types/*.d.ts"
-    }
+    },
+    "./slot-shapes/*": "./slot-shapes/*"
   },
   "files": [
     "src",
@@ -44,7 +45,9 @@
     "tools/surface-files.mjs",
     "tools/lib",
     "tools/ts6/package.json",
-    "tools/ts6/package-lock.json"
+    "tools/ts6/package-lock.json",
+    "slot-shapes",
+    "tools/slot-shapes-sync.mjs"
   ],
   "scripts": {
     "test": "node --test \"test/**/*.test.mjs\"",
@@ -54,7 +57,9 @@
     "brand:check": "node tools/brand-check.mjs --root .",
     "plan-ids:check": "node tools/no-plan-ids.mjs --root .",
     "ts6:install": "npm --prefix tools/ts6 install --ignore-scripts",
-    "prepare": "husky"
+    "prepare": "husky",
+    "slot-shapes:check": "node tools/slot-shapes-sync.mjs --check",
+    "slot-shapes:write": "node tools/slot-shapes-sync.mjs --write"
   },
   "dependencies": {
     "ajv": "8.20.0"
