@@ -1,0 +1,132 @@
+{
+  "format": 1,
+  "entries": [
+    {
+      "id": "file:error-codes.json",
+      "kind": "contract-file",
+      "path": "error-codes.json",
+      "signature_hash": "cbbd40f805596abe10c5b96091edc31485b81d43feefae01515f41d3a52175ca",
+      "stability": "stable"
+    },
+    {
+      "id": "file:event-catalog.json",
+      "kind": "contract-file",
+      "path": "event-catalog.json",
+      "signature_hash": "588186fe789de820d0520ce731b4a8013b0a3e53075b3affbb8ffaedaa384320",
+      "stability": "stable"
+    },
+    {
+      "id": "file:schemas/api-conventions.schema.json",
+      "kind": "contract-file",
+      "path": "schemas/api-conventions.schema.json",
+      "signature_hash": "e3cbc7dca6a0f462cfbddf88eeda8ae16639786afd8392424b129269c1000c26",
+      "stability": "experimental"
+    },
+    {
+      "id": "file:schemas/data-api.schema.json",
+      "kind": "contract-file",
+      "path": "schemas/data-api.schema.json",
+      "signature_hash": "9fa8530760cd1d8d3745678b22ef3f39409a79292a8b02375942793452a9a2a1",
+      "stability": "stable"
+    },
+    {
+      "id": "file:schemas/money.schema.json",
+      "kind": "contract-file",
+      "path": "schemas/money.schema.json",
+      "signature_hash": "3325de3f2e01905ca7f0d0eb2f43100343f419c83ae4922b251c5c04ed3b5293",
+      "stability": "stable"
+    },
+    {
+      "id": "file:schemas/plugin-manifest.schema.json",
+      "kind": "contract-file",
+      "path": "schemas/plugin-manifest.schema.json",
+      "signature_hash": "ff03a8bdc1add167b5272a26b444e181feefe7170619096ac4786307c886bfc5",
+      "stability": "stable"
+    },
+    {
+      "id": "file:slots.json",
+      "kind": "contract-file",
+      "path": "slots.json",
+      "signature_hash": "e05ddfe1b0254be8bcf886c9339d871ccc54d920cb2816a7037f59e5fd5709ed",
+      "stability": "experimental"
+    },
+    {
+      "id": "file:specs/api-conventions.md",
+      "kind": "contract-file",
+      "path": "specs/api-conventions.md",
+      "signature_hash": "1d69349c2a8fb08420f7e169cba86a8b7677920212c3efd67868b0e812e8814e",
+      "stability": "experimental"
+    },
+    {
+      "id": "file:specs/data-api.md",
+      "kind": "contract-file",
+      "path": "specs/data-api.md",
+      "signature_hash": "69e3e14d57f3bcee0d6d3ac4fbc661f9e6e1bf8dff49f9ab794f636261e3dcac",
+      "stability": "experimental"
+    },
+    {
+      "id": "file:specs/idempotency.md",
+      "kind": "contract-file",
+      "path": "specs/idempotency.md",
+      "signature_hash": "f869667c00bb683dc01f262bd98d44fbeb1a483f9cebeedd0ba8c2d526321afd",
+      "stability": "experimental"
+    },
+    {
+      "id": "file:specs/money.md",
+      "kind": "contract-file",
+      "path": "specs/money.md",
+      "signature_hash": "ff31648b4ff3a56a517fbdbc714283669e7c8bfa95717aec007c0fb6199a03a4",
+      "stability": "experimental"
+    },
+    {
+      "id": "file:specs/slot-payment.md",
+      "kind": "contract-file",
+      "path": "specs/slot-payment.md",
+      "signature_hash": "73a91a7ff548a7c6e5194f2c0c80a9c35739a2138a0c83ce92bf1602c80f5b94",
+      "stability": "experimental"
+    },
+    {
+      "id": "file:specs/stability-and-versioning.md",
+      "kind": "contract-file",
+      "path": "specs/stability-and-versioning.md",
+      "signature_hash": "bb43035611d3fd9120eca97ffefe9d2837902fbb956de1492c89bea722df5fec",
+      "stability": "experimental"
+    },
+    {
+      "id": "file:specs/transaction-context-and-lifecycle.md",
+      "kind": "contract-file",
+      "path": "specs/transaction-context-and-lifecycle.md",
+      "signature_hash": "cc2d4a5aeb23e059817134dca9586594229925031f253c22959767df548ebe49",
+      "stability": "experimental"
+    },
+    {
+      "id": "file:types/brand.d.ts",
+      "kind": "contract-file",
+      "path": "types/brand.d.ts",
+      "signature_hash": "5df0391a6f53abae63163273e1465b107ab1394a45b48116b1574fd9c21f9d1d",
+      "stability": "experimental"
+    },
+    {
+      "id": "file:types/data-api.d.ts",
+      "kind": "contract-file",
+      "path": "types/data-api.d.ts",
+      "signature_hash": "4597a33696fa842a4b24511357f45434edd933ddc6ffa295d05e5f804293b5db",
+      "stability": "experimental"
+    },
+    {
+      "id": "file:types/manifest.d.ts",
+      "kind": "contract-file",
+      "path": "types/manifest.d.ts",
+      "signature_hash": "8ab7b15fe2ba5046151de79fde8a8e5734661447d3c1cfc3814c6a176a8d92d0",
+      "stability": "experimental"
+    },
+    {
+      "id": "file:vectors/money-vectors.json",
+      "kind": "contract-file",
+      "path": "vectors/money-vectors.json",
+      "signature_hash": "39fd211485c3c04ce576b3fc9c1337aea29c16fc07d19514019a298ea5f6cc77",
+      "stability": "stable"
+    }
+  ],
+  "version": "0.1.0"
+}
