@@ -43,6 +43,7 @@ All values cross the SDK as plain data. Amounts are strings of integer minor uni
 - The host passes a connection descriptor on every call; the provider never echoes it, or any part of a database URL, in an output or an error message.
 - A transaction is an id: begin returns it, tx_query, commit and rollback take it. Commit of an unknown or finished id fails with not_found; rollback of one answers false.
 - Every value crossing the shape is plain data: bigint and numeric as decimal strings, timestamps as UTC ISO strings, json parsed, bytea as base64.
+- The raw statements (query and tx_query) return a bigint inside the safe integer range as a number and a larger one as a decimal string, so a count behaves as it does in SQLite; execute results keep every bigint as a decimal string.
 - query and tx_query markers are ?, written ?? for a literal question mark; one returns the first row only, run returns no rows and the affected count, and all over 1000 rows fails payload_too_large.
 - Without a connection descriptor a reference provider answers from memory; ping then answers ok with a latency of 0.
 
