@@ -4,6 +4,15 @@ Versions follow semantic versioning. Before 1.0 a minor version may break an int
 
 ## Unreleased
 
+## 0.1.0
+
+First public release of the contracts package: schemas, specs, vectors, and shared tooling.
+
+### Migration notes
+
+None.
+
+
 ### Added
 
 ### Changed
