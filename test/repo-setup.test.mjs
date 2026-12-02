@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const sha = (rel) => crypto.createHash('sha256').update(fs.readFileSync(path.join(root, rel))).digest('hex');
+const sha = (rel) =>
+  crypto
+    .createHash('sha256')
+    .update(fs.readFileSync(path.join(root, rel)))
+    .digest('hex');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 const COPIED = {
@@ -29,7 +33,9 @@ test('the DCO file is the developer certificate text', () => {
   assert.match(text, /Version 1\.1/);
 });
 
-test('the hook is executable and runs commitlint from the local install', { skip: process.platform === 'win32' ? 'not run: windows' : false }, () => {
+test('the hook is executable and runs commitlint from the local install', {
+  skip: process.platform === 'win32' ? 'not run: windows' : false,
+}, () => {
   const mode = fs.statSync(path.join(root, '.husky/commit-msg')).mode;
   assert.ok((mode & 0o111) !== 0, 'hook is not executable');
   assert.match(read('.husky/commit-msg'), /commitlint --edit/);
@@ -88,7 +94,9 @@ test('the TypeScript 6 alias folder pins the alias package', () => {
 });
 
 const installed = path.join(root, 'tools/ts6/node_modules/typescript/package.json');
-test('the alias folder installs TypeScript 6 and the root keeps TypeScript 7', { skip: fs.existsSync(installed) ? false : 'not run: run npm run ts6:install first' }, () => {
+test('the alias folder installs TypeScript 6 and the root keeps TypeScript 7', {
+  skip: fs.existsSync(installed) ? false : 'not run: run npm run ts6:install first',
+}, () => {
   const six = JSON.parse(fs.readFileSync(installed, 'utf8'));
   assert.match(six.version, /^6\./);
   const seven = JSON.parse(read('node_modules/typescript/package.json'));
@@ -106,16 +114,30 @@ test('the process documents exist with the required headings', () => {
   }
   assert.match(contributing, /14 days/);
   const template = read('rfc/0000-template.md');
-  for (const heading of ['## Summary', '## Motivation', '## Detailed design', '## Breaking change', '## Migration notes', '## Alternatives', '## Discussion period']) {
+  for (const heading of [
+    '## Summary',
+    '## Motivation',
+    '## Detailed design',
+    '## Breaking change',
+    '## Migration notes',
+    '## Alternatives',
+    '## Discussion period',
+  ]) {
     assert.ok(template.includes(heading), heading);
   }
   const changelog = read('CHANGELOG.md');
-  for (const heading of ['## Unreleased', '### Migration notes', '### Deprecated']) assert.ok(changelog.includes(heading), heading);
+  for (const heading of ['## Unreleased', '### Migration notes', '### Deprecated'])
+    assert.ok(changelog.includes(heading), heading);
   assert.match(read('README.md'), /About the name/);
 });
 
-const insideGit = spawnSync('git', ['-C', root, 'rev-parse', '--is-inside-work-tree'], { encoding: 'utf8' }).status === 0;
-const branchSkip = !insideGit ? 'not run: this folder is not a git checkout' : process.env.CI ? 'not run: a CI checkout does not carry the local branch' : false;
+const insideGit =
+  spawnSync('git', ['-C', root, 'rev-parse', '--is-inside-work-tree'], { encoding: 'utf8' }).status === 0;
+const branchSkip = !insideGit
+  ? 'not run: this folder is not a git checkout'
+  : process.env.CI
+    ? 'not run: a CI checkout does not carry the local branch'
+    : false;
 
 test('the two-branch model: the branch active-dev exists in a local checkout', { skip: branchSkip }, () => {
   const found = spawnSync('git', ['-C', root, 'rev-parse', '--verify', 'refs/heads/active-dev'], { encoding: 'utf8' });
