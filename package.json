@@ -59,7 +59,8 @@
     "ts6:install": "npm --prefix tools/ts6 install --ignore-scripts",
     "prepare": "husky",
     "slot-shapes:check": "node tools/slot-shapes-sync.mjs --check",
-    "slot-shapes:write": "node tools/slot-shapes-sync.mjs --write"
+    "slot-shapes:write": "node tools/slot-shapes-sync.mjs --write",
+    "cleanup:test": "node tools/cleanup-test.mjs"
   },
   "dependencies": {
     "ajv": "8.20.0"
