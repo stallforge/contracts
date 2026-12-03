@@ -4,14 +4,14 @@ Documents such as invoices and credit notes carry a human-readable number from a
 
 ## 1. Series definition
 
-| Field         | Rule                                                                                       |
-| ------------- | ------------------------------------------------------------------------------------------ |
-| `name`        | lowercase letters, digits and `_`, starting with a letter, up to 40 characters             |
-| `prefix`      | optional, up to 20 characters from letters, digits and `. _ / -`                           |
-| `include_year`| true puts the year and a hyphen between the prefix and the value                           |
-| `pad_width`   | 1 to 12; the value is padded with zeros on the left to this width                          |
-| `start`       | at least 1; the first value of the series                                                  |
-| `scope_level` | `store`: one counter per tenant and store. `tenant`: one counter shared by every store of a tenant |
+| Field          | Rule                                                                                               |
+| -------------- | -------------------------------------------------------------------------------------------------- |
+| `name`         | lowercase letters, digits and `_`, starting with a letter, up to 40 characters                     |
+| `prefix`       | optional, up to 20 characters from letters, digits and `. _ / -`                                   |
+| `include_year` | true puts the year and a hyphen between the prefix and the value                                   |
+| `pad_width`    | 1 to 12; the value is padded with zeros on the left to this width                                  |
+| `start`        | at least 1; the first value of the series                                                          |
+| `scope_level`  | `store`: one counter per tenant and store. `tenant`: one counter shared by every store of a tenant |
 
 The number is `<prefix><year>-<value padded>`. For prefix `INV-`, the year on, width 6 and value 42 in 2026 it is `INV-2026-000042`. With no prefix and the year off it is `000042`. The year is the calendar year of the issue time in the time zone the host is configured with (UTC when none is set). The counter does not reset at a year change: the value keeps counting, so a number is unique in its series without the year.
 
@@ -30,9 +30,9 @@ The number is `<prefix><year>-<value padded>`. For prefix `INV-`, the year on, w
 
 ## 4. Errors
 
-| Code            | When                                                                                   |
-| --------------- | -------------------------------------------------------------------------------------- |
-| `bad_input`     | the definition, a document id or a reason is not valid                                 |
-| `not_found`     | the series or the number does not exist in the caller's scope                          |
-| `conflict`      | a series with that name already exists in the scope, or the number is already void     |
-| `internal_error`| the host did not supply a tenant and a store scope                                     |
+| Code             | When                                                                               |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| `bad_input`      | the definition, a document id or a reason is not valid                             |
+| `not_found`      | the series or the number does not exist in the caller's scope                      |
+| `conflict`       | a series with that name already exists in the scope, or the number is already void |
+| `internal_error` | the host did not supply a tenant and a store scope                                 |

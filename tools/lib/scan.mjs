@@ -17,15 +17,7 @@ export const TEXT_EXTENSIONS = new Set([
   '.sh',
   '.py',
 ]);
-export const SKIP_DIRS = new Set([
-  'node_modules',
-  '.git',
-  '.local',
-  '_',
-  '.image-context',
-  '.trail',
-  'graft',
-]);
+export const SKIP_DIRS = new Set(['node_modules', '.git', '.local', '_', '.image-context', '.trail', 'graft']);
 export const MAX_BYTES = 1_000_000;
 
 // Relative, forward-slash paths of the text files under root.
