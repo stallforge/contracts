@@ -73,14 +73,21 @@ function checkValue(name, type, nullable, value) {
     throw bad(`column "${name}" must be a valid ${type}`, { reason: 'bad_value', column: name, type });
 }
 
+const DECIMAL_DELTA = /^-?(0|[1-9][0-9]{0,18})$/;
+
+function goodDelta(type, value) {
+  if (type === 'integer') return Number.isSafeInteger(value);
+  return Number.isSafeInteger(value) || (typeof value === 'string' && DECIMAL_DELTA.test(value));
+}
+
 function addDelta(name, type, current, delta) {
+  if (!goodDelta(type, delta))
+    throw bad(`column "${name}" takes an integer delta`, { reason: 'bad_delta', column: name });
   if (current === null || current === undefined)
     throw bad(`column "${name}" is null and cannot be adjusted`, { reason: 'null_column', column: name });
   const outOfRange = () =>
     bad(`adjusting "${name}" leaves the allowed range`, { reason: 'out_of_range', column: name });
   if (type === 'integer') {
-    if (typeof delta !== 'number')
-      throw bad(`column "${name}" takes an integer delta`, { reason: 'bad_delta', column: name });
     const next = current + delta;
     if (!Number.isSafeInteger(next)) throw outOfRange();
     return next;
@@ -323,6 +330,8 @@ export function createReferenceStore({ now = () => new Date(), newId = () => uui
       if (!ADDABLE.has(column.type))
         throw bad(`column "${name}" cannot be added to`, { reason: 'not_numeric', column: name });
       if (name in set) throw bad(`column "${name}" is in both add and set`, { reason: 'add_and_set', column: name });
+      if (!goodDelta(column.type, add[name]))
+        throw bad(`column "${name}" takes an integer delta`, { reason: 'bad_delta', column: name });
     }
     checkRow(meta, set, true);
     const guards = input.require ?? [];

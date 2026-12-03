@@ -161,7 +161,11 @@
           "maxProperties": 10,
           "propertyNames": { "$ref": "#/$defs/column_name" },
           "additionalProperties": {
-            "anyOf": [{ "type": "integer" }, { "type": "string", "pattern": "^-?(0|[1-9][0-9]{0,18})$" }]
+            "anyOf": [
+              { "type": "number" },
+              { "type": "string", "maxLength": 40 },
+              { "type": "null" }
+            ]
           }
         },
         "set": { "$ref": "#/$defs/patch" }
