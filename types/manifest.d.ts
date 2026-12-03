@@ -7,7 +7,8 @@ export type Capability =
   | 'network:fetch'
   | 'crypto:use'
   | 'audit:write'
-  | 'i18n:read';
+  | 'i18n:read'
+  | 'numbers:use';
 
 export type SlotMode = 'exclusive' | 'multi' | 'fan-out';
 export type ColumnType = 'text' | 'integer' | 'bigint_string' | 'boolean' | 'timestamp_iso' | 'json' | 'money';
@@ -95,6 +96,8 @@ export interface PluginManifest {
   readonly required?: boolean;
   readonly capabilities: Capability[];
   readonly network?: { domains: string[] };
+  readonly lock_timeout_ms?: number;
+  readonly statement_timeout_ms?: number;
   readonly features?: string[];
   readonly slots?: SlotClaim[];
   readonly dependencies?: Dependency[];

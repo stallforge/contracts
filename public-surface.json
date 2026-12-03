@@ -26,7 +26,7 @@
       "id": "file:schemas/data-api.schema.json",
       "kind": "contract-file",
       "path": "schemas/data-api.schema.json",
-      "signature_hash": "9fa8530760cd1d8d3745678b22ef3f39409a79292a8b02375942793452a9a2a1",
+      "signature_hash": "6a56665db71f2ee47f963b7862ffa87377e2891fd553ba544086fff9b8c8175b",
       "stability": "stable"
     },
     {
@@ -40,7 +40,7 @@
       "id": "file:schemas/plugin-manifest.schema.json",
       "kind": "contract-file",
       "path": "schemas/plugin-manifest.schema.json",
-      "signature_hash": "6573df5377739cc34385a661edf9681bd4512ea1258ecb8aef3af582c4a4aa90",
+      "signature_hash": "0f9b5ea7d937ec768b010dfd771a10c2e65789e5c65a7859b862124a3d54621d",
       "stability": "stable"
     },
     {
@@ -89,7 +89,7 @@
       "id": "file:slot-shapes/database.json",
       "kind": "contract-file",
       "path": "slot-shapes/database.json",
-      "signature_hash": "e41e4a3b3eb48a99c89e8dfe4e7f59dbb5bc2cd2a3f2f8c261fd6c61ab345ee8",
+      "signature_hash": "24f59a5fe37c449b8f1f7b5d34e7abcc246e90f86b0b1fb0165dd33f8c74b0f4",
       "stability": "experimental"
     },
     {
@@ -194,7 +194,7 @@
       "id": "file:slots.json",
       "kind": "contract-file",
       "path": "slots.json",
-      "signature_hash": "ab634dd5a48c378396ac07017b85ae1486dff576e8b1893fdf35a90706959fe9",
+      "signature_hash": "ccd8fb4fa925f7a73c059034dcec86b994d24bc9e00da7afc936b82268b8ef62",
       "stability": "experimental"
     },
     {
@@ -208,7 +208,7 @@
       "id": "file:specs/data-api.md",
       "kind": "contract-file",
       "path": "specs/data-api.md",
-      "signature_hash": "69e3e14d57f3bcee0d6d3ac4fbc661f9e6e1bf8dff49f9ab794f636261e3dcac",
+      "signature_hash": "0defd316d9318315f919c3374db455cc839dc4c4f707d5dc30ba58fa32709892",
       "stability": "experimental"
     },
     {
@@ -223,6 +223,13 @@
       "kind": "contract-file",
       "path": "specs/money.md",
       "signature_hash": "47df6f8c31f9cc104bc36ab643659dbfac0028e72cc71e3ffa747f3783d7b769",
+      "stability": "experimental"
+    },
+    {
+      "id": "file:specs/numbers.md",
+      "kind": "contract-file",
+      "path": "specs/numbers.md",
+      "signature_hash": "2a5ef43c7f9dcc80f00fef88a84adcd047ee9feb5a50822a30c954aeabc2e941",
       "stability": "experimental"
     },
     {
@@ -264,7 +271,7 @@
       "id": "file:specs/slot-database.md",
       "kind": "contract-file",
       "path": "specs/slot-database.md",
-      "signature_hash": "260f0381399ef1ae3e7af3d6af7fee1ef4c24a2dc43fa39af2dacf9d7b17f792",
+      "signature_hash": "8d4466e4f7383324665197df2e72ab944e7c69f6bad0e6b104142292aaf5984a",
       "stability": "experimental"
     },
     {
@@ -390,14 +397,21 @@
       "id": "file:types/data-api.d.ts",
       "kind": "contract-file",
       "path": "types/data-api.d.ts",
-      "signature_hash": "4597a33696fa842a4b24511357f45434edd933ddc6ffa295d05e5f804293b5db",
+      "signature_hash": "03e816884e67abae3f57a2e345e8be090412d0abf0962655c11f6b89ad5da9a6",
       "stability": "experimental"
     },
     {
       "id": "file:types/manifest.d.ts",
       "kind": "contract-file",
       "path": "types/manifest.d.ts",
-      "signature_hash": "df1ce3357671a70b769147ae93b47adf0991e5ef6c41293444275f5a3c8bdc34",
+      "signature_hash": "0ecd94e3baf091cd5060ff4006492ae5cef84a5686604e429aacd7d8524d163b",
+      "stability": "experimental"
+    },
+    {
+      "id": "file:types/numbers.d.ts",
+      "kind": "contract-file",
+      "path": "types/numbers.d.ts",
+      "signature_hash": "5744b8adff217c50873eebefe810c78fcbd3cb1421fe0f7d01ec4ea5554a0571",
       "stability": "experimental"
     },
     {
@@ -441,6 +455,13 @@
       "signature": "crypto.sha256(input: DataBytes): Promise<string>",
       "stability": "stable",
       "signature_hash": "f731c5321426bc97e51b319a01ef93ae513c7abe283b05ff8e4772e3eb3df2c5"
+    },
+    {
+      "id": "sdk:data.adjust",
+      "kind": "method",
+      "signature": "data.adjust(input: AdjustInput): Promise<Row>",
+      "stability": "stable",
+      "signature_hash": "6a20d3cc605ada4dcd23a805dae49ed301eb8711f7c526352b99f570efa244cd"
     },
     {
       "id": "sdk:data.batch",
@@ -646,6 +667,20 @@
       "signature_hash": "dfc1a5665eebb1756ef3878b1833b022f4c6a5f67bf68531f74d4ae0322848db"
     },
     {
+      "id": "sdk:numbers.allocate",
+      "kind": "method",
+      "signature": "numbers.allocate(input: AllocateInput): Promise<AllocateResult>",
+      "stability": "stable",
+      "signature_hash": "3ff694f647d42b8ee7f5848b825537f2927604fc1b2059379541a99f9eed5a46"
+    },
+    {
+      "id": "sdk:numbers.void",
+      "kind": "method",
+      "signature": "numbers.void(input: VoidInput): Promise<VoidResult>",
+      "stability": "stable",
+      "signature_hash": "ab831b20f3e076f70416c75b162454c67e9346dbc865af31df3bb4e916155c57"
+    },
+    {
       "id": "sdk:plugin.activate",
       "kind": "module",
       "signature": "default.activate(ctx: PluginContext): Promise<void>",
@@ -737,5 +772,5 @@
       "signature_hash": "4174d990a84ae0b16ed2d18afb07ca85fce4eed16fb621e2c125498c0b2bb018"
     }
   ],
-  "version": "0.2.0"
+  "version": "0.3.0"
 }
