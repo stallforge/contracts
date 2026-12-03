@@ -194,7 +194,7 @@
       "id": "file:slots.json",
       "kind": "contract-file",
       "path": "slots.json",
-      "signature_hash": "343bc8c80db4635f520b106bd19251e66b41301e72fc42a3a123707634b2f58d",
+      "signature_hash": "ccd8fb4fa925f7a73c059034dcec86b994d24bc9e00da7afc936b82268b8ef62",
       "stability": "experimental"
     },
     {
@@ -229,7 +229,7 @@
       "id": "file:specs/numbers.md",
       "kind": "contract-file",
       "path": "specs/numbers.md",
-      "signature_hash": "a90fed7defbd1f7cc37c38b0df533d8c4ba42eabf9f52b9edaeb232928f81967",
+      "signature_hash": "2a5ef43c7f9dcc80f00fef88a84adcd047ee9feb5a50822a30c954aeabc2e941",
       "stability": "experimental"
     },
     {
