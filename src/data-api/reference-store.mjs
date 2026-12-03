@@ -153,7 +153,16 @@ const uniqueValue = (set, row) => {
 };
 
 function buildMeta(table) {
-  const columns = new Map(table.columns.map((c) => [c.name, { type: c.type, nullable: c.nullable === true }]));
+  const columns = new Map(
+    table.columns.map((c) => [
+      c.name,
+      {
+        type: c.type,
+        nullable: c.nullable === true,
+        ...(c.type === 'integer' && Number.isSafeInteger(c.min) ? { min: c.min } : {}),
+      },
+    ]),
+  );
   const uniques = (table.unique ?? []).map((set) => [...set]);
   const queryable = new Set(['id']);
   for (const set of uniques) for (const column of set) queryable.add(column);
@@ -214,6 +223,14 @@ export function createReferenceStore({ now = () => new Date(), newId = () => uui
           column: name,
         });
       checkValue(name, column.type, column.nullable, value);
+      if (
+        column.type === 'integer' &&
+        Number.isSafeInteger(column.min) &&
+        value !== null &&
+        Number.isSafeInteger(value) &&
+        value < column.min
+      )
+        throw bad(`column "${name}" is below its minimum`, { reason: 'out_of_range', column: name });
     }
     if (!partial) {
       for (const [name, column] of meta.columns) {
@@ -358,8 +375,17 @@ export function createReferenceStore({ now = () => new Date(), newId = () => uui
         });
     });
     const next = { ...found, ...structuredClone(set), version: found.version + 1, updated_at: now().toISOString() };
-    for (const [name, delta] of Object.entries(add))
-      next[name] = addDelta(name, meta.columns.get(name).type, found[name], delta);
+    for (const [name, delta] of Object.entries(add)) {
+      const column = meta.columns.get(name);
+      next[name] = addDelta(name, column.type, found[name], delta);
+      if (column.type === 'integer' && Number.isSafeInteger(column.min) && next[name] < column.min)
+        throw new DataError('precondition_failed', `adjusting "${name}" would go below its minimum`, {
+          reason: 'below_min',
+          field: name,
+          table: meta.name,
+          id: found.id,
+        });
+    }
     const clash = findConflict(map, meta, next, found.id);
     if (clash)
       throw new DataError('conflict', 'a row with the same key already exists', { table: meta.name, key: clash });
